@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db";
 import { getTaskDetail } from "@/lib/services/tasks";
+import { getActiveTimer } from "@/lib/services/timers";
 import { NotFoundError } from "@/lib/errors";
 import TaskBasicInfo from "@/components/TaskBasicInfo";
+import StartTimerButton from "@/components/StartTimerButton";
 import NotesEditor from "@/components/NotesEditor";
 import SubtaskList from "@/components/SubtaskList";
 import ResourceList from "@/components/ResourceList";
@@ -20,12 +22,14 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
     if (e instanceof NotFoundError) notFound();
     throw e;
   }
+  const timer = getActiveTimer(getDb());
 
   return (
     <main className="mx-auto max-w-4xl space-y-4 px-4 py-6">
       <Link href="/tasks" className="text-sm text-gray-500 hover:text-gray-900">← 学习池</Link>
       {/* 不加 key={updatedAt}：避免兄弟编辑器保存后 updatedAt 变化导致全部组件重挂载、未保存草稿丢失 */}
       <TaskBasicInfo task={detail.task} days={detail.days} />
+      <StartTimerButton taskId={detail.task.id} activeTimer={timer} />
       <NotesEditor taskId={detail.task.id} field="notes"
         initialNotes={detail.task.notes} updatedAt={detail.task.updatedAt}
         title="📝 学习笔记" placeholder="记录学习细节、代码片段、命令、踩坑……（支持 Markdown）" />

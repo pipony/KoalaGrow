@@ -4,7 +4,9 @@ import { zhCN } from "date-fns/locale";
 import { getDb } from "@/db";
 import { listTasks } from "@/lib/services/tasks";
 import { todayStats, poolCounts, continueLearning } from "@/lib/services/stats";
+import { getActiveTimer } from "@/lib/services/timers";
 import QuickMemo from "@/components/QuickMemo";
+import TimerCard from "@/components/TimerCard";
 import Heatmap from "@/components/Heatmap";
 import { heatmapDays } from "@/lib/services/heatmap";
 
@@ -36,6 +38,7 @@ export default function HomePage() {
     .filter((t) => t.status !== "completed")
     .map((t) => ({ id: t.id, title: t.title }));
   const days = heatmapDays(db, today, 52);
+  const timer = getActiveTimer(db);
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
@@ -43,6 +46,8 @@ export default function HomePage() {
         <h1 className="text-2xl font-bold">{greeting()}</h1>
         <span className="text-gray-500">{format(new Date(), "M月d日 EEEE", { locale: zhCN })}</span>
       </section>
+
+      <TimerCard initialTimer={timer} />
 
       <section className="rounded-xl bg-white p-8 text-center shadow-sm">
         <div className="text-5xl font-bold text-gray-900">
