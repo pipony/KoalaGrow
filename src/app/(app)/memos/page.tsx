@@ -47,7 +47,7 @@ export default async function MemosPage({
       ) : (
         [...byDate.entries()].map(([date, items]) => (
           <section key={date} className="rounded-2xl bg-white p-5 shadow-sm">
-            <h2 className="mb-2 text-xs font-medium text-gray-400">
+            <h2 className="mb-2 text-xs font-medium text-gray-500">
               {date} · 共 {items.reduce((s, m) => s + (m.durationMin ?? 0), 0)} 分钟
             </h2>
             <ul className="space-y-1.5 border-l-2 border-orange-100 pl-4">

@@ -65,11 +65,11 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
       <h2 className="font-semibold">📅 学习记录</h2>
       <div className="flex flex-wrap gap-2">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
-          className="rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
+          className="rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <input type="number" min={0} placeholder="分钟" value={minutes} onChange={(e) => setMinutes(e.target.value)}
-          className="w-20 rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
+          className="w-20 rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <input value={memo} onChange={(e) => setMemo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()}
-          placeholder="学了什么？（memo）" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
+          placeholder="学了什么？（memo）" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <button onClick={add} disabled={busy}
           className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">记一笔</button>
       </div>

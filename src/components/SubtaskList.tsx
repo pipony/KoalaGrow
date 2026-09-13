@@ -114,7 +114,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
       <div className="flex gap-2 pt-1">
         <input value={title} onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
-          placeholder="新的子任务，回车添加" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
+          placeholder="新的子任务，回车添加" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <button onClick={add} disabled={busy || !title.trim()}
           className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">添加</button>
       </div>
@@ -130,10 +130,10 @@ function SubtaskNotes({ subtask, onSave }: { subtask: Subtask; onSave: (s: Subta
     <div className="mt-2 space-y-1 pl-7">
       <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
         placeholder="这个子任务的笔记…"
-        className="w-full rounded-[10px] border border-orange-200 p-2 font-mono text-xs focus:border-orange-400 focus:outline-none" />
+        className="w-full rounded-[10px] border border-orange-200 p-2 font-mono text-xs focus:border-orange-600 focus:outline-none" />
       <button
         onClick={async () => { await onSave(subtask, notes); setSaved(true); setTimeout(() => setSaved(false), 1500); }}
-        className="rounded bg-orange-100 px-2 py-1 text-xs hover:bg-orange-200">
+        className="rounded-[10px] bg-orange-100 px-2 py-1 text-xs hover:bg-orange-200">
         {saved ? "已保存 ✓" : "保存笔记"}
       </button>
     </div>

@@ -61,7 +61,7 @@ export default function NotesEditor({
         </div>
       ) : (
         <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} rows={10}
-          className="w-full rounded-[10px] border border-orange-200 p-3 font-mono text-sm focus:border-orange-400 focus:outline-none" />
+          className="w-full rounded-[10px] border border-orange-200 p-3 font-mono text-sm focus:border-orange-600 focus:outline-none" />
       )}
       {error && <p className="text-sm text-red-600">{error} <button className="underline" onClick={() => router.refresh()}>刷新</button></p>}
       <button onClick={save} disabled={state === "saving"}

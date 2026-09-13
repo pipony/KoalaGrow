@@ -32,14 +32,14 @@ export default function StartTimerButton({
 
   if (mine) {
     return (
-      <div className="flex items-center gap-2 rounded-lg bg-orange-50 px-3 py-1.5 text-sm text-gray-600">
+      <div className="flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-100 px-3 py-1.5 text-sm text-gray-600">
         ⏱ 本任务计时中，去首页停止并记录
       </div>
     );
   }
   if (activeTimer) {
     return (
-      <div className="rounded-lg bg-orange-50 px-3 py-1.5 text-sm text-gray-500">
+      <div className="rounded-lg border border-orange-200 bg-orange-100 px-3 py-1.5 text-sm text-gray-500">
         ⏱ 「{activeTimer.taskTitle}」计时中，先停止它
       </div>
     );

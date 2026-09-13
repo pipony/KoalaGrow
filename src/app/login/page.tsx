@@ -39,7 +39,7 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="密码"
           autoFocus
-          className="w-full rounded-[10px] border border-orange-200 px-3 py-2 focus:border-orange-400 focus:outline-none"
+          className="w-full rounded-[10px] border border-orange-200 px-3 py-2 focus:border-orange-600 focus:outline-none"
         />
         {error && <p className="text-center text-sm text-red-600">{error}</p>}
         <button

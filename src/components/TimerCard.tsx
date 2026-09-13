@@ -78,17 +78,17 @@ export default function TimerCard({ initialTimer }: { initialTimer: ActiveTimer 
   }
 
   return (
-    <section className="rounded-2xl bg-orange-500 p-5 text-white shadow-sm">
+    <section className="rounded-2xl bg-orange-600 p-5 text-white shadow-sm">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-xs text-orange-100">⏱ 正在学习</div>
+          <div className="text-xs text-white/90">⏱ 正在学习</div>
           <div className="mt-1 font-semibold">{timer.taskTitle}</div>
         </div>
         <div className="font-mono text-3xl font-bold tabular-nums">{fmtElapsed(elapsedMs)}</div>
       </div>
       <button
         onClick={openDialog}
-        className="mt-3 w-full rounded-[10px] bg-white/20 py-2 text-sm hover:bg-white/30"
+        className="mt-3 w-full rounded-[10px] bg-orange-700 py-2 text-sm hover:bg-orange-800"
       >
         停止并记录
       </button>
@@ -104,12 +104,12 @@ export default function TimerCard({ initialTimer }: { initialTimer: ActiveTimer 
               type="number" min={0} max={1440} value={duration}
               onChange={(e) => setDuration(e.target.value)}
               placeholder="学习时长（分钟）"
-              className="w-full rounded-[10px] border border-orange-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none"
+              className="w-full rounded-[10px] border border-orange-200 px-3 py-2 text-sm focus:border-orange-600 focus:outline-none"
             />
             <textarea
               value={memo} onChange={(e) => setMemo(e.target.value)} rows={3}
               placeholder="这次学了什么？（memo，可选）"
-              className="w-full rounded-[10px] border border-orange-200 p-2 text-sm focus:border-orange-400 focus:outline-none"
+              className="w-full rounded-[10px] border border-orange-200 p-2 text-sm focus:border-orange-600 focus:outline-none"
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <div className="flex justify-between pt-2">

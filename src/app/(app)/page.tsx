@@ -87,7 +87,7 @@ export default function HomePage() {
           <ul className="space-y-2">
             {stats.events.filter((e) => e.memo).map((e) => (
               <li key={e.id} className="flex gap-2 text-sm">
-                <span className="w-20 shrink-0 text-gray-400">{e.taskTitle}</span>
+                <span className="w-20 shrink-0 text-gray-500">{e.taskTitle}</span>
                 <span className="flex-1 text-gray-800">{e.memo}</span>
                 {e.durationMin != null && <span className="text-xs text-gray-400">{e.durationMin}min</span>}
               </li>
@@ -105,7 +105,7 @@ export default function HomePage() {
             <ul className="space-y-2">
               {questions.slice(0, 2).map((q) => (
                 <li key={q.taskId} className="flex gap-2 text-sm">
-                  <span className="w-32 shrink-0 truncate text-gray-400">{q.title}</span>
+                  <span className="w-32 shrink-0 truncate text-gray-500">{q.title}</span>
                   <span className="flex-1 truncate text-gray-800">{q.questions.split("\n")[0]}</span>
                 </li>
               ))}
