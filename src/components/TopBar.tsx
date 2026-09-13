@@ -10,6 +10,7 @@ export default function TopBar() {
           <nav className="flex gap-4 text-sm text-gray-600">
             <Link href="/" className="hover:text-gray-900">首页</Link>
             <Link href="/tasks" className="hover:text-gray-900">学习池</Link>
+            <Link href="/questions" className="hover:text-gray-900">问题</Link>
           </nav>
         </div>
         <LogoutButton />

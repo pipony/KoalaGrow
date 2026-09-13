@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { listTasks } from "@/lib/services/tasks";
 import { todayStats, poolCounts, continueLearning } from "@/lib/services/stats";
 import { getActiveTimer } from "@/lib/services/timers";
+import { openQuestions } from "@/lib/services/questions";
 import QuickMemo from "@/components/QuickMemo";
 import TimerCard from "@/components/TimerCard";
 import Heatmap from "@/components/Heatmap";
@@ -39,6 +40,7 @@ export default function HomePage() {
     .map((t) => ({ id: t.id, title: t.title }));
   const days = heatmapDays(db, today, 52);
   const timer = getActiveTimer(db);
+  const questions = openQuestions(db);
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
@@ -95,6 +97,27 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="rounded-xl bg-white p-5 shadow-sm">
+        <h2 className="mb-3 font-semibold">❓ 未解决的问题</h2>
+        {questions.length === 0 ? (
+          <p className="text-sm text-gray-400">没有卡壳的问题，继续保持</p>
+        ) : (
+          <>
+            <ul className="space-y-2">
+              {questions.slice(0, 2).map((q) => (
+                <li key={q.taskId} className="flex gap-2 text-sm">
+                  <span className="w-32 shrink-0 truncate text-gray-400">{q.title}</span>
+                  <span className="flex-1 truncate text-gray-800">{q.questions.split("\n")[0]}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href="/questions" className="mt-2 inline-block text-xs text-blue-700 hover:underline">
+              全部 {questions.length} 个任务的问题 →
+            </Link>
+          </>
         )}
       </section>
 
