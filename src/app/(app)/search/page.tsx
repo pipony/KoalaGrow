@@ -13,6 +13,9 @@ export default async function SearchPage({
   const query = (q ?? "").trim();
   const r = query ? searchAll(getDb(), query) : { tasks: [], subtasks: [], memos: [] };
   const total = r.tasks.length + r.subtasks.length + r.memos.length;
+  // searchAll 每组 limit 20，命中满 20 提示可能被截断
+  const trunc = (n: number) =>
+    n === 20 ? <span className="ml-1 text-xs font-normal text-gray-400">（仅前 20 条）</span> : null;
 
   return (
     <main className="mx-auto max-w-4xl space-y-4 px-4 py-6">
@@ -21,7 +24,7 @@ export default async function SearchPage({
       {query && total === 0 && <p className="py-12 text-center text-gray-400">没有找到相关内容</p>}
       {r.tasks.length > 0 && (
         <section className="rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="mb-2 font-semibold">任务 · {r.tasks.length}</h2>
+          <h2 className="mb-2 font-semibold">任务 · {r.tasks.length}{trunc(r.tasks.length)}</h2>
           <ul className="space-y-2">
             {r.tasks.map((h) => (
               <li key={h.id}>
@@ -34,7 +37,7 @@ export default async function SearchPage({
       )}
       {r.subtasks.length > 0 && (
         <section className="rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="mb-2 font-semibold">子任务 · {r.subtasks.length}</h2>
+          <h2 className="mb-2 font-semibold">子任务 · {r.subtasks.length}{trunc(r.subtasks.length)}</h2>
           <ul className="space-y-2">
             {r.subtasks.map((h) => (
               <li key={h.id}>
@@ -50,7 +53,7 @@ export default async function SearchPage({
       )}
       {r.memos.length > 0 && (
         <section className="rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="mb-2 font-semibold">Memo · {r.memos.length}</h2>
+          <h2 className="mb-2 font-semibold">Memo · {r.memos.length}{trunc(r.memos.length)}</h2>
           <ul className="space-y-2">
             {r.memos.map((h) => (
               <li key={h.id}>

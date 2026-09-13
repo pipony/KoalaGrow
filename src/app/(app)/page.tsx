@@ -8,6 +8,7 @@ import { getActiveTimer } from "@/lib/services/timers";
 import { openQuestions } from "@/lib/services/questions";
 import QuickMemo from "@/components/QuickMemo";
 import TimerCard from "@/components/TimerCard";
+import TodayStat from "@/components/TodayStat";
 import Heatmap from "@/components/Heatmap";
 import { heatmapDays } from "@/lib/services/heatmap";
 
@@ -51,13 +52,8 @@ export default function HomePage() {
 
       <TimerCard initialTimer={timer} />
 
-      <section className="rounded-xl bg-white p-8 text-center shadow-sm">
-        <div className="text-5xl font-bold text-gray-900">
-          {stats.minutes}
-          <span className="ml-1 text-lg font-normal text-gray-400">min</span>
-        </div>
-        <div className="mt-1 text-sm text-gray-500">今日学习</div>
-      </section>
+      {/* spec §6.2：今日大数字含进行中计时实时累加（与 TimerCard 同源的 timer） */}
+      <TodayStat minutes={stats.minutes} timer={timer} />
 
       <QuickMemo tasks={activeTasks} />
 

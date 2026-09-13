@@ -5,12 +5,16 @@ import { taskToMarkdown, taskToJson, type TaskDetailData } from "@/lib/copy";
 
 export default function CopyButton({ data }: { data: TaskDetailData }) {
   const [format, setFormat] = useState<"md" | "json">("md");
-  const [state, setState] = useState<"idle" | "done">("idle");
+  const [state, setState] = useState<"idle" | "done" | "failed">("idle");
 
   async function copy() {
     const text = format === "md" ? taskToMarkdown(data) : taskToJson(data);
-    await navigator.clipboard.writeText(text);
-    setState("done");
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("done");
+    } catch {
+      setState("failed");
+    }
     setTimeout(() => setState("idle"), 1500);
   }
 
@@ -32,9 +36,9 @@ export default function CopyButton({ data }: { data: TaskDetailData }) {
       </div>
       <button
         onClick={copy}
-        className="rounded-lg border border-gray-200 px-3 py-1 text-xs text-gray-600 hover:bg-gray-50"
+        className={`rounded-lg border border-gray-200 px-3 py-1 text-xs ${state === "failed" ? "text-red-600" : "text-gray-600"} hover:bg-gray-50`}
       >
-        {state === "done" ? "已复制 ✓" : "复制任务"}
+        {state === "done" ? "已复制 ✓" : state === "failed" ? "复制失败" : "复制任务"}
       </button>
     </div>
   );

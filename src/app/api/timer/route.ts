@@ -5,7 +5,12 @@ import { getActiveTimer, startTimer } from "@/lib/services/timers";
 import { apiError } from "@/lib/errors";
 
 export async function GET() {
-  return NextResponse.json({ timer: getActiveTimer(getDb()) });
+  try {
+    return NextResponse.json({ timer: getActiveTimer(getDb()) });
+  } catch (e) {
+    const { body, status } = apiError(e);
+    return NextResponse.json(body, { status });
+  }
 }
 
 const startSchema = z.object({ taskId: z.number().int().positive("taskId 必须为正整数") });

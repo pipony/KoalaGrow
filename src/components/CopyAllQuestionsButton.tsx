@@ -12,18 +12,22 @@ export function allQuestionsMarkdown(items: TaskQuestions[]): string {
 }
 
 export default function CopyAllQuestionsButton({ items }: { items: TaskQuestions[] }) {
-  const [state, setState] = useState<"idle" | "done">("idle");
+  const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   return (
     <button
       onClick={async () => {
-        await navigator.clipboard.writeText(allQuestionsMarkdown(items));
-        setState("done");
+        try {
+          await navigator.clipboard.writeText(allQuestionsMarkdown(items));
+          setState("done");
+        } catch {
+          setState("failed");
+        }
         setTimeout(() => setState("idle"), 1500);
       }}
       disabled={items.length === 0}
-      className="rounded-lg bg-gray-900 px-4 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
+      className={`rounded-lg px-4 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50 ${state === "failed" ? "bg-red-600" : "bg-gray-900"}`}
     >
-      {state === "done" ? "已复制 ✓" : "复制全部（问 AI）"}
+      {state === "done" ? "已复制 ✓" : state === "failed" ? "复制失败" : "复制全部（问 AI）"}
     </button>
   );
 }

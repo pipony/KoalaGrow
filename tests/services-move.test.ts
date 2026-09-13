@@ -22,7 +22,8 @@ describe("moveSubtask", () => {
     const c = createSubtask(db, taskId, { title: "c" });
     const list = moveSubtask(db, c.id, "up");
     expect(list.map((s) => s.title)).toEqual(["a", "c", "b"]);
-    expect(b).toBeDefined();
+    expect(a.title).toBe("a");
+    expect(b.title).toBe("b");
   });
   it("下移与边界 no-op", () => {
     const a = createSubtask(db, taskId, { title: "a" });

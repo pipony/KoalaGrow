@@ -22,5 +22,6 @@ describe("openQuestions", () => {
     const list = openQuestions(db);
     expect(list.map((q) => q.title)).toEqual(["a"]);
     expect(list[0].questions).toBe("Q-a");
+    expect(list.find((q) => q.title === c.title)).toBeUndefined(); // c 无 questions，不在列表中
   });
 });

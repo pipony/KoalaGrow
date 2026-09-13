@@ -23,9 +23,10 @@ export default function TimerCard({ initialTimer }: { initialTimer: ActiveTimer 
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (!timer) return; // 无计时时不跑秒表，避免每秒空渲染
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [timer]);
 
   if (!timer) return null;
 
