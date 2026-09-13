@@ -33,6 +33,13 @@ describe("subtasks", () => {
   it("任务不存在时创建抛 NotFoundError", () => {
     expect(() => createSubtask(db, 999, { title: "x" })).toThrow(NotFoundError);
   });
+
+  it("空 PATCH 返回当前行且不报错", () => {
+    const s1 = createSubtask(db, taskId, { title: "s1" });
+    const row = updateSubtask(db, s1.id, {});
+    expect(row.id).toBe(s1.id);
+    expect(row.title).toBe("s1");
+  });
 });
 
 describe("resources", () => {
@@ -43,5 +50,12 @@ describe("resources", () => {
     expect(r2.note).toBe("改看章节15");
     deleteResource(db, r.id);
     expect(() => updateResource(db, r.id, { title: "x" })).toThrow(NotFoundError);
+  });
+
+  it("空 PATCH 返回当前行且不报错", () => {
+    const r = createResource(db, taskId, { title: "官方文档", url: "https://dev.mysql.com" });
+    const row = updateResource(db, r.id, {});
+    expect(row.id).toBe(r.id);
+    expect(row.title).toBe("官方文档");
   });
 });

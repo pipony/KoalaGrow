@@ -28,6 +28,11 @@ export function updateSubtask(
   if (patch.title !== undefined) values.title = patch.title;
   if (patch.done !== undefined) values.done = patch.done ? 1 : 0;
   if (patch.notes !== undefined) values.notes = patch.notes;
+  if (Object.keys(values).length === 0) {
+    const [row] = db.select().from(subtasks).where(eq(subtasks.id, id)).all();
+    if (!row) throw new NotFoundError("子任务不存在");
+    return row;
+  }
   const [row] = db.update(subtasks).set(values).where(eq(subtasks.id, id)).returning().all();
   if (!row) throw new NotFoundError("子任务不存在");
   return row;

@@ -32,6 +32,11 @@ export function updateResource(
   if (patch.title !== undefined) values.title = patch.title;
   if (patch.url !== undefined) values.url = patch.url;
   if (patch.note !== undefined) values.note = patch.note;
+  if (Object.keys(values).length === 0) {
+    const [row] = db.select().from(resources).where(eq(resources.id, id)).all();
+    if (!row) throw new NotFoundError("资源不存在");
+    return row;
+  }
   const [row] = db.update(resources).set(values).where(eq(resources.id, id)).returning().all();
   if (!row) throw new NotFoundError("资源不存在");
   return row;
