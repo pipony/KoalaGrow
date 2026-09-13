@@ -42,3 +42,17 @@ export const resourceUpdateSchema = z.object({
   url: z.string().trim().min(1, "URL 不能为空").max(2000).optional(),
   note: z.string().max(1000).optional(),
 });
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export const eventCreateSchema = z.object({
+  eventDate: z.string().regex(DATE_RE, "日期格式应为 YYYY-MM-DD"),
+  durationMin: z.number().int().min(0, "时长不能为负").max(24 * 60).nullable().optional(),
+  memo: z.string().max(2000, "memo 太长").nullable().optional(),
+});
+
+export const eventUpdateSchema = z.object({
+  eventDate: z.string().regex(DATE_RE, "日期格式应为 YYYY-MM-DD").optional(),
+  durationMin: z.number().int().min(0, "时长不能为负").max(24 * 60).nullable().optional(),
+  memo: z.string().max(2000, "memo 太长").nullable().optional(),
+});
