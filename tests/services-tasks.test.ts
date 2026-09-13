@@ -29,8 +29,10 @@ describe("createTask", () => {
 });
 
 describe("updateTask", () => {
-  it("乐观锁：updatedAt 过期抛 ConflictError", () => {
+  it("乐观锁：updatedAt 过期抛 ConflictError", async () => {
     const t = createTask(db, { title: "t" });
+    // 确保首次 update 的 updatedAt 严格大于 t.updatedAt（毫秒粒度时钟，避免同毫秒 flake）
+    await new Promise((r) => setTimeout(r, 5));
     updateTask(db, t.id, { progress: 10, updatedAt: t.updatedAt });
     expect(() =>
       updateTask(db, t.id, { progress: 20, updatedAt: t.updatedAt }),
