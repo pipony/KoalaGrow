@@ -1,0 +1,64 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Markdown from "react-markdown";
+import { api } from "@/lib/client";
+
+export default function NotesEditor({
+  taskId, field, initialNotes, updatedAt, title, placeholder,
+}: {
+  taskId: number;
+  field: "notes" | "questions";
+  initialNotes: string;
+  updatedAt: string;
+  title: string;
+  placeholder: string;
+}) {
+  const router = useRouter();
+  const [text, setText] = useState(initialNotes);
+  const [preview, setPreview] = useState(false);
+  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
+  const [error, setError] = useState("");
+
+  async function save() {
+    setState("saving");
+    setError("");
+    try {
+      await api(`/api/tasks/${taskId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ [field]: text, updatedAt }),
+      });
+      setState("saved");
+      router.refresh();
+      setTimeout(() => setState("idle"), 1500);
+    } catch (e) {
+      setError((e as Error).message);
+      setState("idle");
+    }
+  }
+
+  return (
+    <section className="space-y-2 rounded-xl bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">{title}</h2>
+        <button onClick={() => setPreview(!preview)} className="text-xs text-gray-500 hover:text-gray-900">
+          {preview ? "编辑" : "预览"}
+        </button>
+      </div>
+      {preview ? (
+        <div className="min-h-32 prose prose-sm max-w-none text-gray-800">
+          {text ? <Markdown>{text}</Markdown> : <p className="text-gray-400">{placeholder}</p>}
+        </div>
+      ) : (
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} rows={10}
+          className="w-full rounded-lg border border-gray-200 p-3 font-mono text-sm focus:border-gray-500 focus:outline-none" />
+      )}
+      {error && <p className="text-sm text-red-600">{error} <button className="underline" onClick={() => router.refresh()}>刷新</button></p>}
+      <button onClick={save} disabled={state === "saving"}
+        className="rounded-lg bg-gray-900 px-4 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">
+        {state === "saving" ? "保存中…" : state === "saved" ? "已保存 ✓" : "保存"}
+      </button>
+    </section>
+  );
+}

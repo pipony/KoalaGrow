@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { getTaskDetail } from "@/lib/services/tasks";
 import { NotFoundError } from "@/lib/errors";
 import TaskBasicInfo from "@/components/TaskBasicInfo";
+import NotesEditor from "@/components/NotesEditor";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,13 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
     <main className="mx-auto max-w-4xl space-y-4 px-4 py-6">
       <Link href="/tasks" className="text-sm text-gray-500 hover:text-gray-900">← 学习池</Link>
       <TaskBasicInfo key={`info-${detail.task.updatedAt}`} task={detail.task} days={detail.days} />
-      {/* Task 11-12 在此追加：NotesEditor / QuestionsEditor / SubtaskList / ResourceList / EventTimeline */}
+      <NotesEditor key={`notes-${detail.task.updatedAt}`} taskId={detail.task.id} field="notes"
+        initialNotes={detail.task.notes} updatedAt={detail.task.updatedAt}
+        title="📝 学习笔记" placeholder="记录学习细节、代码片段、命令、踩坑……（支持 Markdown）" />
+      <NotesEditor key={`q-${detail.task.updatedAt}`} taskId={detail.task.id} field="questions"
+        initialNotes={detail.task.questions} updatedAt={detail.task.updatedAt}
+        title="❓ 卡壳与待推进（？）" placeholder="现在卡在哪里？想问 AI 什么？写在这里，首页会汇总" />
+      {/* Task 12 在此追加：SubtaskList / ResourceList / EventTimeline */}
     </main>
   );
 }
