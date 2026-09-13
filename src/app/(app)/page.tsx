@@ -5,6 +5,8 @@ import { getDb } from "@/db";
 import { listTasks } from "@/lib/services/tasks";
 import { todayStats, poolCounts, continueLearning } from "@/lib/services/stats";
 import QuickMemo from "@/components/QuickMemo";
+import Heatmap from "@/components/Heatmap";
+import { heatmapDays } from "@/lib/services/heatmap";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,7 @@ export default function HomePage() {
   const activeTasks = listTasks(db)
     .filter((t) => t.status !== "completed")
     .map((t) => ({ id: t.id, title: t.title }));
+  const days = heatmapDays(db, today, 52);
 
   return (
     <main className="mx-auto max-w-5xl space-y-4 px-4 py-6">
@@ -50,6 +53,8 @@ export default function HomePage() {
       </section>
 
       <QuickMemo tasks={activeTasks} />
+
+      <Heatmap days={days} />
 
       <section className="rounded-xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">🔥 继续学习</h2>
