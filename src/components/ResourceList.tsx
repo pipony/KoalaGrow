@@ -40,11 +40,26 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
     router.refresh();
   }
 
+  const [moving, setMoving] = useState(false);
+  async function move(id: number, direction: "up" | "down") {
+    setMoving(true);
+    try {
+      const res = await api(`/api/resources/${id}/move`, {
+        method: "POST",
+        body: JSON.stringify({ direction }),
+      });
+      setItems((res as { items: Resource[] }).items);
+      router.refresh();
+    } finally {
+      setMoving(false);
+    }
+  }
+
   return (
     <section className="space-y-2 rounded-xl bg-white p-5 shadow-sm">
       <h2 className="font-semibold">🔗 资源链接</h2>
       <ul className="space-y-1">
-        {items.map((r) => (
+        {items.map((r, idx) => (
           <li key={r.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-gray-50">
             {editing?.id === r.id ? (
               <div className="flex flex-1 flex-wrap gap-2">
@@ -62,6 +77,18 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
                 <a href={r.url} target="_blank" rel="noreferrer" className="flex-1 truncate text-sm text-blue-700 hover:underline">
                   {r.title}
                 </a>
+                <button
+                  onClick={() => move(r.id, "up")}
+                  disabled={idx === 0 || moving}
+                  className="text-xs text-gray-300 hover:text-gray-600 disabled:opacity-30"
+                  title="上移"
+                >↑</button>
+                <button
+                  onClick={() => move(r.id, "down")}
+                  disabled={idx === items.length - 1 || moving}
+                  className="text-xs text-gray-300 hover:text-gray-600 disabled:opacity-30"
+                  title="下移"
+                >↓</button>
                 {r.note && <span className="text-xs text-gray-400">{r.note}</span>}
                 <button onClick={() => setEditing(r)} className="text-xs text-gray-400 opacity-0 group-hover:opacity-100">编辑</button>
                 <button onClick={() => remove(r)} className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 hover:text-red-600">删除</button>

@@ -45,6 +45,21 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
     router.refresh();
   }
 
+  const [moving, setMoving] = useState(false);
+  async function move(id: number, direction: "up" | "down") {
+    setMoving(true);
+    try {
+      const res = await api(`/api/subtasks/${id}/move`, {
+        method: "POST",
+        body: JSON.stringify({ direction }),
+      });
+      setItems((res as { items: Subtask[] }).items);
+      router.refresh();
+    } finally {
+      setMoving(false);
+    }
+  }
+
   const allDone = items.length > 0 && items.every((i) => i.done);
 
   return (
@@ -54,11 +69,23 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
         {allDone && <span className="ml-2 text-xs text-emerald-600">全部完成，可把进度设为 100%</span>}
       </h2>
       <ul className="space-y-1">
-        {items.map((s) => (
+        {items.map((s, idx) => (
           <li key={s.id} className="group rounded-lg px-2 py-1.5 hover:bg-gray-50">
             <div className="flex items-center gap-2">
               <input type="checkbox" checked={!!s.done} onChange={() => toggle(s)} className="accent-emerald-600" />
               <span className={`flex-1 text-sm ${s.done ? "text-gray-400 line-through" : ""}`}>{s.title}</span>
+              <button
+                onClick={() => move(s.id, "up")}
+                disabled={idx === 0 || moving}
+                className="text-xs text-gray-300 hover:text-gray-600 disabled:opacity-30"
+                title="上移"
+              >↑</button>
+              <button
+                onClick={() => move(s.id, "down")}
+                disabled={idx === items.length - 1 || moving}
+                className="text-xs text-gray-300 hover:text-gray-600 disabled:opacity-30"
+                title="下移"
+              >↓</button>
               {s.notes && <span className="text-xs text-amber-600" title="有笔记">🖊</span>}
               <button onClick={() => setExpanded(expanded === s.id ? null : s.id)}
                 className="text-xs text-gray-400 opacity-0 group-hover:opacity-100">笔记</button>

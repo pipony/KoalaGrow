@@ -42,3 +42,25 @@ export function deleteSubtask(db: Db, id: number): void {
   const [row] = db.delete(subtasks).where(eq(subtasks.id, id)).returning().all();
   if (!row) throw new NotFoundError("子任务不存在");
 }
+
+/** 与相邻行交换 sortOrder；顶/底 no-op。返回该任务重排后的完整列表 */
+export function moveSubtask(db: Db, id: number, direction: "up" | "down"): Subtask[] {
+  const [row] = db.select().from(subtasks).where(eq(subtasks.id, id)).all();
+  if (!row) throw new NotFoundError("子任务不存在");
+  const all = db
+    .select().from(subtasks)
+    .where(eq(subtasks.taskId, row.taskId))
+    .orderBy(subtasks.sortOrder, subtasks.id)
+    .all();
+  const idx = all.findIndex((s) => s.id === id);
+  const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+  if (swapIdx < 0 || swapIdx >= all.length) return all;
+  const a = all[idx], b = all[swapIdx];
+  db.update(subtasks).set({ sortOrder: b.sortOrder }).where(eq(subtasks.id, a.id)).run();
+  db.update(subtasks).set({ sortOrder: a.sortOrder }).where(eq(subtasks.id, b.id)).run();
+  return db
+    .select().from(subtasks)
+    .where(eq(subtasks.taskId, row.taskId))
+    .orderBy(subtasks.sortOrder, subtasks.id)
+    .all();
+}
