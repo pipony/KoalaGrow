@@ -1,0 +1,22 @@
+import { z } from "zod";
+
+export const TASK_STATUSES = ["inbox", "planned", "in_progress", "completed", "paused"] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export const createTaskSchema = z.object({
+  title: z.string().trim().min(1, "标题不能为空").max(200),
+  category: z.string().trim().max(50).optional().default(""),
+  tags: z.array(z.string().trim().min(1).max(30)).max(10).optional().default([]),
+  status: z.enum(TASK_STATUSES).optional().default("inbox"),
+});
+
+export const updateTaskSchema = z.object({
+  title: z.string().trim().min(1, "标题不能为空").max(200).optional(),
+  category: z.string().trim().max(50).optional(),
+  tags: z.array(z.string().trim().min(1).max(30)).max(10).optional(),
+  status: z.enum(TASK_STATUSES).optional(),
+  progress: z.number().int().min(0).max(100).optional(),
+  notes: z.string().max(100_000).optional(),
+  questions: z.string().max(50_000).optional(),
+  updatedAt: z.string().min(1, "缺少 updatedAt"), // 乐观锁
+});
