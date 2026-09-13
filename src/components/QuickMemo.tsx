@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { api } from "@/lib/client";
+import TaskSelect from "./TaskSelect";
 
 export default function QuickMemo({ tasks }: { tasks: { id: number; title: string }[] }) {
   const router = useRouter();
@@ -41,11 +42,7 @@ export default function QuickMemo({ tasks }: { tasks: { id: number; title: strin
     <section className="rounded-2xl bg-white p-5 shadow-sm">
       <h2 className="mb-3 font-semibold">⚡ 快速 memo</h2>
       <form onSubmit={submit} className="flex flex-wrap gap-2">
-        <select value={taskId} onChange={(e) => setTaskId(Number(e.target.value))}
-          className="w-44 rounded-[10px] border border-orange-200 px-2 py-2 text-sm focus:border-orange-600 focus:outline-none">
-          {tasks.length === 0 && <option value={0}>先去学习池建任务</option>}
-          {tasks.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
-        </select>
+        <TaskSelect tasks={tasks} value={taskId} onChange={setTaskId} />
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="今天学了…"
           className="flex-1 rounded-[10px] border border-orange-200 px-3 py-2 text-sm focus:border-orange-600 focus:outline-none" />
         <input type="number" min={0} placeholder="分钟" value={minutes} onChange={(e) => setMinutes(e.target.value)}

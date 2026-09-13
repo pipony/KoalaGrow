@@ -71,7 +71,7 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
         <input value={memo} onChange={(e) => setMemo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder="学了什么？（memo）" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <button onClick={add} disabled={busy}
-          className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">记一笔</button>
+          className="rounded-[10px] bg-orange-100 px-3 py-1.5 text-sm text-orange-700 hover:bg-orange-200 disabled:opacity-50">记一笔</button>
       </div>
       <div className="space-y-4">
         {byDate.map(([d, list]) => (

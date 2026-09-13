@@ -38,7 +38,7 @@ export default async function MemosPage({
         <input type="date" name="to" defaultValue={to}
           className="rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm" />
         <button type="submit"
-          className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600">
+          className="rounded-[10px] bg-orange-100 px-4 py-1.5 text-sm text-orange-700 hover:bg-orange-200">
           筛选
         </button>
       </form>

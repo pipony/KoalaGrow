@@ -77,7 +77,7 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
                   className="flex-1 rounded-[10px] border border-orange-200 px-2 py-1 text-sm" />
                 <input value={editing.note} onChange={(e) => setEditing({ ...editing, note: e.target.value })}
                   placeholder="备注" className="w-32 rounded-[10px] border border-orange-200 px-2 py-1 text-sm" />
-                <button onClick={saveEdit} className="rounded-[10px] bg-orange-500 px-2 py-1 text-xs text-white">保存</button>
+                <button onClick={saveEdit} className="rounded-[10px] bg-orange-100 px-2 py-1 text-xs text-orange-700 hover:bg-orange-200">保存</button>
                 <button onClick={() => setEditing(null)} className="text-xs text-gray-500">取消</button>
               </div>
             ) : (
@@ -111,7 +111,7 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…"
           className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <button onClick={add} disabled={!title.trim() || !url.trim()}
-          className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">添加</button>
+          className="rounded-[10px] bg-orange-100 px-3 py-1.5 text-sm text-orange-700 hover:bg-orange-200 disabled:opacity-50">添加</button>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </section>
