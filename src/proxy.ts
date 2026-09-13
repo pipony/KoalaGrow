@@ -25,6 +25,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // 排除 api：登录接口本身必须可达（API 路由的鉴权在各自 route 内用 verifySession 做）
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // 只豁免 api/auth/login（登录接口本身必须可达）；其余 /api 路径照常拦截
+  matcher: ["/((?!api/auth/login|_next/static|_next/image|favicon.ico).*)"],
 };
