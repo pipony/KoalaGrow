@@ -3,6 +3,7 @@ import Markdown from "react-markdown";
 import { getDb } from "@/db";
 import { openQuestions } from "@/lib/services/questions";
 import CopyAllQuestionsButton from "@/components/CopyAllQuestionsButton";
+import CopyQuestionButton from "@/components/CopyQuestionButton";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +20,12 @@ export default function QuestionsPage() {
       ) : (
         items.map((q) => (
           <section key={q.taskId} className="space-y-2 rounded-2xl bg-white p-5 shadow-sm">
-            <Link href={`/tasks/${q.taskId}`} className="font-semibold text-orange-700 hover:underline">
-              {q.title}
-            </Link>
+            <div className="flex items-center justify-between gap-2">
+              <Link href={`/tasks/${q.taskId}`} className="font-semibold text-orange-700 hover:underline">
+                {q.title}
+              </Link>
+              <CopyQuestionButton title={q.title} questions={q.questions} />
+            </div>
             <div className="prose prose-sm max-w-none text-gray-800">
               <Markdown>{q.questions}</Markdown>
             </div>

@@ -8,6 +8,7 @@ import TaskBasicInfo from "@/components/TaskBasicInfo";
 import CopyButton from "@/components/CopyButton";
 import StartTimerButton from "@/components/StartTimerButton";
 import NotesEditor from "@/components/NotesEditor";
+import QuestionList from "@/components/QuestionList";
 import SubtaskList from "@/components/SubtaskList";
 import ResourceList from "@/components/ResourceList";
 import EventTimeline from "@/components/EventTimeline";
@@ -37,9 +38,8 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
       <NotesEditor key={`notes-${detail.task.id}`} taskId={detail.task.id} field="notes"
         initialNotes={detail.task.notes} updatedAt={detail.task.updatedAt}
         title="📝 学习笔记" placeholder="记录学习细节、代码片段、命令、踩坑……（支持 Markdown）" />
-      <NotesEditor key={`q-${detail.task.id}`} taskId={detail.task.id} field="questions"
-        initialNotes={detail.task.questions} updatedAt={detail.task.updatedAt}
-        title="❓ 卡壳与待推进（？）" placeholder="现在卡在哪里？想问 AI 什么？写在这里，首页会汇总" />
+      <QuestionList key={`q-${detail.task.id}`} taskId={detail.task.id}
+        initialQuestions={detail.task.questions} updatedAt={detail.task.updatedAt} />
       <SubtaskList taskId={detail.task.id} initial={detail.subtasks} />
       <ResourceList taskId={detail.task.id} initial={detail.resources} />
       <EventTimeline taskId={detail.task.id} initial={detail.events} />

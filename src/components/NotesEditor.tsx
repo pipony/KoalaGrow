@@ -25,7 +25,8 @@ export default function NotesEditor({
     setPrevUpdatedAt(updatedAt);
     setLock(updatedAt);
   }
-  const [preview, setPreview] = useState(false);
+  // 默认 Markdown 预览态：阅读优先，点"编辑"进入 textarea
+  const [preview, setPreview] = useState(true);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState("");
 
@@ -38,6 +39,7 @@ export default function NotesEditor({
         body: JSON.stringify({ [field]: text, updatedAt: lock }),
       })) as { updatedAt: string };
       setLock(updated.updatedAt);
+      setPreview(true); // 保存成功回到浏览态
       setState("saved");
       router.refresh();
       setTimeout(() => setState("idle"), 1500);
@@ -65,7 +67,7 @@ export default function NotesEditor({
       )}
       {error && <p className="text-sm text-red-600">{error} <button className="underline" onClick={() => router.refresh()}>刷新</button></p>}
       <button onClick={save} disabled={state === "saving"}
-        className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">
+        className="rounded-[10px] bg-orange-100 px-4 py-1.5 text-sm text-orange-700 hover:bg-orange-200 disabled:opacity-50">
         {state === "saving" ? "保存中…" : state === "saved" ? "已保存 ✓" : "保存"}
       </button>
     </section>

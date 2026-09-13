@@ -1,0 +1,83 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/client";
+
+export default function QuestionList({
+  taskId, initialQuestions, updatedAt,
+}: { taskId: number; initialQuestions: string; updatedAt: string }) {
+  const router = useRouter();
+  // lock 同步沿用渲染期模式（与 NotesEditor 一致，防兄弟编辑器保存丢草稿/409）
+  const [lock, setLock] = useState(updatedAt);
+  const [prevProp, setPrevProp] = useState(updatedAt);
+  if (updatedAt !== prevProp) {
+    setPrevProp(updatedAt);
+    setLock(updatedAt);
+  }
+  const [items, setItems] = useState(initialQuestions.split("\n").map((s) => s.trim()).filter(Boolean));
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function saveQuestions(next: string[]) {
+    setBusy(true); setError("");
+    try {
+      const res = (await api(`/api/tasks/${taskId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ questions: next.join("\n"), updatedAt: lock }),
+      })) as { updatedAt: string };
+      setLock(res.updatedAt);
+      router.refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function add() {
+    const t = text.trim();
+    if (!t || busy) return;
+    const next = [...items, t];
+    setItems(next); setText("");
+    await saveQuestions(next);
+  }
+  async function remove(i: number) {
+    if (busy) return;
+    const next = items.filter((_, idx) => idx !== i);
+    setItems(next);
+    await saveQuestions(next);
+  }
+
+  return (
+    <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm">
+      <h2 className="font-semibold">❓ 卡壳与待推进（？）</h2>
+      {items.length === 0 ? (
+        <p className="text-sm text-gray-400">还没有记录问题，在下面输入框添加</p>
+      ) : (
+        <ul className="space-y-1">
+          {items.map((q, i) => (
+            <li key={`${i}-${q}`} className="group flex items-start gap-2 rounded-[10px] px-2 py-1.5 text-sm hover:bg-orange-50">
+              <span className="text-amber-600">?</span>
+              <span className="flex-1 text-gray-800">{q}</span>
+              <button onClick={() => remove(i)} disabled={busy}
+                className="text-xs text-gray-300 hover:text-red-600">删除</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="flex gap-2 pt-1">
+        <input value={text} onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && add()}
+          placeholder="新的问题，回车添加"
+          className="flex-1 rounded-[10px] border border-orange-200 bg-white px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
+        <button onClick={add} disabled={busy || !text.trim()}
+          className="rounded-[10px] bg-orange-100 px-3 py-1.5 text-sm text-orange-700 hover:bg-orange-200 disabled:opacity-50">
+          {busy ? "…" : "添加"}
+        </button>
+      </div>
+      {error && <p className="text-sm text-red-600">{error} <button className="underline" onClick={() => router.refresh()}>刷新</button></p>}
+    </section>
+  );
+}

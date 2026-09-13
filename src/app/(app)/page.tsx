@@ -55,10 +55,6 @@ export default function HomePage() {
       {/* spec §6.2：今日大数字含进行中计时实时累加（与 TimerCard 同源的 timer） */}
       <TodayStat minutes={stats.minutes} timer={timer} />
 
-      <QuickMemo tasks={activeTasks} />
-
-      <Heatmap days={days} />
-
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">🔥 继续学习</h2>
         {continuing.length === 0 ? (
@@ -78,6 +74,8 @@ export default function HomePage() {
           </ul>
         )}
       </section>
+
+      <QuickMemo tasks={activeTasks} />
 
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">🗒 今日 Memo</h2>
@@ -129,6 +127,8 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <Heatmap days={days} />
     </main>
   );
 }

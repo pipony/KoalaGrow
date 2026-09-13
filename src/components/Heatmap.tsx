@@ -38,7 +38,8 @@ export default function Heatmap({ days }: { days: DayActivity[] }) {
 
   return (
     <section className="rounded-2xl bg-white p-5 shadow-sm">
-      <h2 className="mb-3 font-semibold">🔥 学习活动</h2>
+      <h2 className="mb-1 font-semibold">🔥 学习活动</h2>
+      <p className="mb-2 text-xs text-gray-500">每格 = 一天，颜色越深 = 当天学习分钟越多（纯打卡也算）；悬停查看当日明细</p>
       <div
         ref={scroller}
         className="overflow-x-auto pb-1"

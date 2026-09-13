@@ -90,7 +90,7 @@ export default function TaskBasicInfo({ task, days }: { task: Task; days: number
       </div>
       {error && <p className="text-sm text-red-600">{error} <button className="underline" onClick={() => router.refresh()}>刷新</button></p>}
       <button onClick={save} disabled={state === "saving"}
-        className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">
+        className="rounded-[10px] bg-orange-100 px-4 py-1.5 text-sm text-orange-700 hover:bg-orange-200 disabled:opacity-50">
         {state === "saving" ? "保存中…" : state === "saved" ? "已保存 ✓" : "保存"}
       </button>
     </section>

@@ -49,7 +49,7 @@ export default function StartTimerButton({
       <button
         onClick={start}
         disabled={busy}
-        className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50"
+        className="rounded-[10px] bg-orange-100 px-4 py-1.5 text-sm text-orange-700 hover:bg-orange-200 disabled:opacity-50"
       >
         {busy ? "开始中…" : "▶ 开始学习（正计时）"}
       </button>
