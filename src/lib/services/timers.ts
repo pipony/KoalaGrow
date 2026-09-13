@@ -1,0 +1,57 @@
+import { eq } from "drizzle-orm";
+import { format } from "date-fns";
+import type { Db } from "@/db";
+import { tasks, timers, learningEvents, type LearningEvent } from "@/db/schema";
+import { NotFoundError, ConflictError } from "@/lib/errors";
+
+export type ActiveTimer = { taskId: number; taskTitle: string; startedAt: string } | null;
+
+export function getActiveTimer(db: Db): ActiveTimer {
+  const [row] = db
+    .select({ taskId: timers.taskId, startedAt: timers.startedAt, taskTitle: tasks.title })
+    .from(timers)
+    .innerJoin(tasks, eq(timers.taskId, tasks.id))
+    .where(eq(timers.id, 1))
+    .all();
+  return row ?? null;
+}
+
+export function startTimer(db: Db, taskId: number): ActiveTimer {
+  const [task] = db.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, taskId)).all();
+  if (!task) throw new NotFoundError("任务不存在");
+  if (getActiveTimer(db)) throw new ConflictError("已有进行中的计时，请先停止或取消");
+  db.insert(timers).values({ id: 1, taskId, startedAt: new Date().toISOString() }).run();
+  return getActiveTimer(db);
+}
+
+export function stopTimer(
+  db: Db,
+  opts: { memo?: string | null; durationMin?: number | null },
+): { event: LearningEvent } {
+  const active = getActiveTimer(db);
+  if (!active) throw new NotFoundError("没有进行中的计时");
+  const elapsedMin = Math.max(1, Math.round((Date.now() - new Date(active.startedAt).getTime()) / 60_000));
+  const duration = opts.durationMin ?? elapsedMin;
+  if (opts.durationMin == null && elapsedMin > 480) {
+    throw new ConflictError("计时超过 8 小时，请填写实际时长后停止");
+  }
+  const [event] = db
+    .insert(learningEvents)
+    .values({
+      taskId: active.taskId,
+      eventDate: format(new Date(), "yyyy-MM-dd"), // 服务器本地日期（README 注明 Asia/Shanghai）
+      durationMin: duration,
+      memo: opts.memo ?? null,
+      source: "timer",
+      createdAt: new Date().toISOString(),
+    })
+    .returning()
+    .all();
+  db.delete(timers).where(eq(timers.id, 1)).run();
+  return { event };
+}
+
+export function cancelTimer(db: Db): void {
+  const [row] = db.delete(timers).where(eq(timers.id, 1)).returning().all();
+  if (!row) throw new NotFoundError("没有进行中的计时");
+}

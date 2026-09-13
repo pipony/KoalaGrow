@@ -56,6 +56,15 @@ export const learningEvents = sqliteTable(
   ],
 );
 
+export const timers = sqliteTable("timers", {
+  id: integer("id").primaryKey(), // 固定 1：全局单例计时器
+  taskId: integer("task_id")
+    .notNull()
+    .references(() => tasks.id, { onDelete: "cascade" }),
+  startedAt: text("started_at").notNull(), // ISO 8601
+});
+export type Timer = typeof timers.$inferSelect;
+
 export type Task = typeof tasks.$inferSelect;
 export type Subtask = typeof subtasks.$inferSelect;
 export type Resource = typeof resources.$inferSelect;

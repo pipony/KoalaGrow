@@ -8,6 +8,13 @@
       "when": 1789262545548,
       "tag": "0000_mighty_shockwave",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1789269995115,
+      "tag": "0001_heavy_karnak",
+      "breakpoints": true
     }
   ]
 }
