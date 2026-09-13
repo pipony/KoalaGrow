@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 import { api } from "@/lib/client";
 
 export default function QuickMemo({ tasks }: { tasks: { id: number; title: string }[] }) {
@@ -20,7 +21,8 @@ export default function QuickMemo({ tasks }: { tasks: { id: number; title: strin
       await api(`/api/tasks/${taskId}/events`, {
         method: "POST",
         body: JSON.stringify({
-          eventDate: new Date().toISOString().slice(0, 10),
+          // 本地时区日期，勿用 toISOString（UTC，凌晨会记到前一天）
+          eventDate: format(new Date(), "yyyy-MM-dd"),
           memo: text.trim(),
           durationMin: minutes ? Number(minutes) : null,
         }),

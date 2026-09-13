@@ -2,13 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { format } from "date-fns";
 import { api } from "@/lib/client";
 import type { LearningEvent } from "@/db/schema";
 
 export default function EventTimeline({ taskId, initial }: { taskId: number; initial: LearningEvent[] }) {
   const router = useRouter();
   const [events, setEvents] = useState(initial);
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  // 本地时区日期，勿用 toISOString（UTC，凌晨会记到前一天）
+  const [date, setDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [minutes, setMinutes] = useState("");
   const [memo, setMemo] = useState("");
   const [busy, setBusy] = useState(false);
