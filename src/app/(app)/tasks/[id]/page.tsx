@@ -5,6 +5,8 @@ import { getTaskDetail } from "@/lib/services/tasks";
 import { NotFoundError } from "@/lib/errors";
 import TaskBasicInfo from "@/components/TaskBasicInfo";
 import NotesEditor from "@/components/NotesEditor";
+import SubtaskList from "@/components/SubtaskList";
+import ResourceList from "@/components/ResourceList";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +30,9 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
       <NotesEditor key={`q-${detail.task.updatedAt}`} taskId={detail.task.id} field="questions"
         initialNotes={detail.task.questions} updatedAt={detail.task.updatedAt}
         title="❓ 卡壳与待推进（？）" placeholder="现在卡在哪里？想问 AI 什么？写在这里，首页会汇总" />
-      {/* Task 12 在此追加：SubtaskList / ResourceList / EventTimeline */}
+      <SubtaskList taskId={detail.task.id} initial={detail.subtasks} />
+      <ResourceList taskId={detail.task.id} initial={detail.resources} />
+      {/* Task 13 在此追加：EventTimeline */}
     </main>
   );
 }

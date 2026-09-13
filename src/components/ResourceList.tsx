@@ -1,0 +1,83 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/client";
+import type { Resource } from "@/db/schema";
+
+export default function ResourceList({ taskId, initial }: { taskId: number; initial: Resource[] }) {
+  const router = useRouter();
+  const [items, setItems] = useState(initial);
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
+  const [editing, setEditing] = useState<Resource | null>(null);
+
+  async function add() {
+    if (!title.trim() || !url.trim()) return;
+    const r = (await api(`/api/tasks/${taskId}/resources`, {
+      method: "POST",
+      body: JSON.stringify({ title: title.trim(), url: url.trim() }),
+    })) as Resource;
+    setItems([...items, r]);
+    setTitle(""); setUrl("");
+    router.refresh();
+  }
+
+  async function remove(r: Resource) {
+    setItems(items.filter((i) => i.id !== r.id));
+    await api(`/api/resources/${r.id}`, { method: "DELETE" });
+    router.refresh();
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    const r = (await api(`/api/resources/${editing.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ title: editing.title, url: editing.url, note: editing.note }),
+    })) as Resource;
+    setItems(items.map((i) => (i.id === r.id ? r : i)));
+    setEditing(null);
+    router.refresh();
+  }
+
+  return (
+    <section className="space-y-2 rounded-xl bg-white p-5 shadow-sm">
+      <h2 className="font-semibold">🔗 资源链接</h2>
+      <ul className="space-y-1">
+        {items.map((r) => (
+          <li key={r.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-gray-50">
+            {editing?.id === r.id ? (
+              <div className="flex flex-1 flex-wrap gap-2">
+                <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                  className="w-40 rounded border border-gray-200 px-2 py-1 text-sm" />
+                <input value={editing.url} onChange={(e) => setEditing({ ...editing, url: e.target.value })}
+                  className="flex-1 rounded border border-gray-200 px-2 py-1 text-sm" />
+                <input value={editing.note} onChange={(e) => setEditing({ ...editing, note: e.target.value })}
+                  placeholder="备注" className="w-32 rounded border border-gray-200 px-2 py-1 text-sm" />
+                <button onClick={saveEdit} className="rounded bg-gray-900 px-2 py-1 text-xs text-white">保存</button>
+                <button onClick={() => setEditing(null)} className="text-xs text-gray-500">取消</button>
+              </div>
+            ) : (
+              <>
+                <a href={r.url} target="_blank" rel="noreferrer" className="flex-1 truncate text-sm text-blue-700 hover:underline">
+                  {r.title}
+                </a>
+                {r.note && <span className="text-xs text-gray-400">{r.note}</span>}
+                <button onClick={() => setEditing(r)} className="text-xs text-gray-400 opacity-0 group-hover:opacity-100">编辑</button>
+                <button onClick={() => remove(r)} className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 hover:text-red-600">删除</button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="flex gap-2 pt-1">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="标题"
+          className="w-36 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…"
+          className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+        <button onClick={add} disabled={!title.trim() || !url.trim()}
+          className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">添加</button>
+      </div>
+    </section>
+  );
+}
