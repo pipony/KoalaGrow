@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { TASK_STATUSES } from "@/lib/validation";
@@ -22,6 +22,14 @@ export default function NewTaskButton() {
   const [status, setStatus] = useState<string>("inbox");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Esc 关闭弹层（打开时才挂监听，卸载时清理）
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   async function save() {
     setSaving(true);
@@ -49,14 +57,15 @@ export default function NewTaskButton() {
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => { setError(""); setOpen(true); }}
         className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
       >
         + 新建任务
       </button>
       {open && (
         <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/30 px-4" onClick={() => setOpen(false)}>
-          <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label="新建学习任务"
+            className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold">新建学习任务</h2>
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="标题，如 MySQL InnoDB" autoFocus
               className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-gray-500 focus:outline-none" />

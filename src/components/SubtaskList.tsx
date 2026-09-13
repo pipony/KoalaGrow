@@ -11,6 +11,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
   const [title, setTitle] = useState("");
   const [expanded, setExpanded] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   async function add() {
     if (busy) return; // Enter 路径绕过按钮 disabled，防重复提交
@@ -29,9 +30,16 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
   }
 
   async function toggle(s: Subtask) {
+    const prev = items;
     setItems(items.map((i) => (i.id === s.id ? { ...i, done: s.done ? 0 : 1 } : i)));
-    await api(`/api/subtasks/${s.id}`, { method: "PATCH", body: JSON.stringify({ done: !s.done }) });
-    router.refresh();
+    try {
+      await api(`/api/subtasks/${s.id}`, { method: "PATCH", body: JSON.stringify({ done: !s.done }) });
+      setError("");
+      router.refresh();
+    } catch (e) {
+      setItems(prev); // 回滚
+      setError((e as Error).message);
+    }
   }
 
   async function saveNotes(s: Subtask, notes: string) {
@@ -40,9 +48,16 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
   }
 
   async function remove(s: Subtask) {
+    const prev = items;
     setItems(items.filter((i) => i.id !== s.id));
-    await api(`/api/subtasks/${s.id}`, { method: "DELETE" });
-    router.refresh();
+    try {
+      await api(`/api/subtasks/${s.id}`, { method: "DELETE" });
+      setError("");
+      router.refresh();
+    } catch (e) {
+      setItems(prev);
+      setError((e as Error).message);
+    }
   }
 
   const [moving, setMoving] = useState(false);
@@ -70,7 +85,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
       </h2>
       <ul className="space-y-1">
         {items.map((s, idx) => (
-          <li key={s.id} className="group rounded-lg px-2 py-1.5 hover:bg-gray-50">
+          <li key={s.id} className="rounded-lg px-2 py-1.5 hover:bg-gray-50">
             <div className="flex items-center gap-2">
               <input type="checkbox" checked={!!s.done} onChange={() => toggle(s)} className="accent-emerald-600" />
               <span className={`flex-1 text-sm ${s.done ? "text-gray-400 line-through" : ""}`}>{s.title}</span>
@@ -88,9 +103,9 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
               >↓</button>
               {s.notes && <span className="text-xs text-amber-600" title="有笔记">🖊</span>}
               <button onClick={() => setExpanded(expanded === s.id ? null : s.id)}
-                className="text-xs text-gray-400 opacity-0 group-hover:opacity-100">笔记</button>
+                className="text-xs text-gray-300 hover:text-gray-600">笔记</button>
               <button onClick={() => remove(s)}
-                className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 hover:text-red-600">删除</button>
+                className="text-xs text-gray-300 hover:text-red-600">删除</button>
             </div>
             {expanded === s.id && <SubtaskNotes subtask={s} onSave={saveNotes} />}
           </li>
@@ -103,6 +118,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
         <button onClick={add} disabled={busy || !title.trim()}
           className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">添加</button>
       </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </section>
   );
 }

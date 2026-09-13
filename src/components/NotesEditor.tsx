@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Markdown from "react-markdown";
 import { api } from "@/lib/client";
@@ -18,8 +18,13 @@ export default function NotesEditor({
   const router = useRouter();
   const [text, setText] = useState(initialNotes);
   // 锁令牌随 prop 同步，草稿不因兄弟编辑器保存而丢失
+  // （渲染期比较前值同步，语义等同原 useEffect 版，且无级联渲染）
   const [lock, setLock] = useState(updatedAt);
-  useEffect(() => setLock(updatedAt), [updatedAt]);
+  const [prevUpdatedAt, setPrevUpdatedAt] = useState(updatedAt);
+  if (prevUpdatedAt !== updatedAt) {
+    setPrevUpdatedAt(updatedAt);
+    setLock(updatedAt);
+  }
   const [preview, setPreview] = useState(false);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState("");

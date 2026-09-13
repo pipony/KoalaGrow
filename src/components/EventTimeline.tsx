@@ -14,6 +14,7 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
   const [minutes, setMinutes] = useState("");
   const [memo, setMemo] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const byDate = useMemo(() => {
     const m = new Map<string, LearningEvent[]>();
@@ -47,9 +48,16 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
   }
 
   async function remove(e: LearningEvent) {
+    const prev = events;
     setEvents(events.filter((i) => i.id !== e.id));
-    await api(`/api/events/${e.id}`, { method: "DELETE" });
-    router.refresh();
+    try {
+      await api(`/api/events/${e.id}`, { method: "DELETE" });
+      setError("");
+      router.refresh();
+    } catch (e2) {
+      setEvents(prev); // 回滚
+      setError((e2 as Error).message);
+    }
   }
 
   return (
@@ -73,11 +81,11 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
             </div>
             <ul className="space-y-1 border-l-2 border-gray-100 pl-4">
               {list.map((e) => (
-                <li key={e.id} className="group flex items-baseline gap-2 text-sm">
+                <li key={e.id} className="flex items-baseline gap-2 text-sm">
                   <span className="w-14 shrink-0 text-gray-500">{e.durationMin != null ? `${e.durationMin}min` : "打卡"}</span>
                   <span className="flex-1 text-gray-800">{e.memo ?? <span className="text-gray-300">（无 memo）</span>}</span>
                   <button onClick={() => remove(e)}
-                    className="text-xs text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-600">删除</button>
+                    className="text-xs text-gray-300 hover:text-red-600">删除</button>
                 </li>
               ))}
             </ul>
@@ -85,6 +93,7 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
         ))}
         {byDate.length === 0 && <p className="py-4 text-center text-sm text-gray-400">还没有学习记录，记第一笔吧</p>}
       </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </section>
   );
 }

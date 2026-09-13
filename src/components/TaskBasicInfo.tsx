@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { TASK_STATUSES } from "@/lib/validation";
@@ -19,8 +19,13 @@ export default function TaskBasicInfo({ task, days }: { task: Task; days: number
   const [status, setStatus] = useState(task.status);
   const [progress, setProgress] = useState(task.progress);
   // 锁令牌随 prop 同步，草稿不因兄弟编辑器保存而丢失
+  // （渲染期比较前值同步，语义等同原 useEffect 版，且无级联渲染）
   const [lock, setLock] = useState(task.updatedAt);
-  useEffect(() => setLock(task.updatedAt), [task.updatedAt]);
+  const [prevUpdatedAt, setPrevUpdatedAt] = useState(task.updatedAt);
+  if (prevUpdatedAt !== task.updatedAt) {
+    setPrevUpdatedAt(task.updatedAt);
+    setLock(task.updatedAt);
+  }
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState("");
 

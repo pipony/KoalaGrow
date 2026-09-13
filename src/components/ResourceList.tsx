@@ -11,6 +11,7 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const [editing, setEditing] = useState<Resource | null>(null);
+  const [error, setError] = useState("");
 
   async function add() {
     if (!title.trim() || !url.trim()) return;
@@ -24,9 +25,16 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
   }
 
   async function remove(r: Resource) {
+    const prev = items;
     setItems(items.filter((i) => i.id !== r.id));
-    await api(`/api/resources/${r.id}`, { method: "DELETE" });
-    router.refresh();
+    try {
+      await api(`/api/resources/${r.id}`, { method: "DELETE" });
+      setError("");
+      router.refresh();
+    } catch (e) {
+      setItems(prev); // 回滚
+      setError((e as Error).message);
+    }
   }
 
   async function saveEdit() {
@@ -60,7 +68,7 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
       <h2 className="font-semibold">🔗 资源链接</h2>
       <ul className="space-y-1">
         {items.map((r, idx) => (
-          <li key={r.id} className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-gray-50">
+          <li key={r.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-gray-50">
             {editing?.id === r.id ? (
               <div className="flex flex-1 flex-wrap gap-2">
                 <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })}
@@ -90,8 +98,8 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
                   title="下移"
                 >↓</button>
                 {r.note && <span className="text-xs text-gray-400">{r.note}</span>}
-                <button onClick={() => setEditing(r)} className="text-xs text-gray-400 opacity-0 group-hover:opacity-100">编辑</button>
-                <button onClick={() => remove(r)} className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 hover:text-red-600">删除</button>
+                <button onClick={() => setEditing(r)} className="text-xs text-gray-300 hover:text-gray-600">编辑</button>
+                <button onClick={() => remove(r)} className="text-xs text-gray-300 hover:text-red-600">删除</button>
               </>
             )}
           </li>
@@ -105,6 +113,7 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
         <button onClick={add} disabled={!title.trim() || !url.trim()}
           className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">添加</button>
       </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </section>
   );
 }

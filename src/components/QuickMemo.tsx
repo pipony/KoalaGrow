@@ -10,7 +10,7 @@ export default function QuickMemo({ tasks }: { tasks: { id: number; title: strin
   const [taskId, setTaskId] = useState(tasks[0]?.id ?? 0);
   const [text, setText] = useState("");
   const [minutes, setMinutes] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -27,13 +27,13 @@ export default function QuickMemo({ tasks }: { tasks: { id: number; title: strin
           durationMin: minutes ? Number(minutes) : null,
         }),
       });
-      setText(""); setMinutes(""); setMsg("已记录 ✓");
+      setText(""); setMinutes(""); setMsg({ text: "已记录 ✓", ok: true });
       router.refresh();
     } catch (e2) {
-      setMsg((e2 as Error).message);
+      setMsg({ text: (e2 as Error).message, ok: false });
     } finally {
       setBusy(false);
-      setTimeout(() => setMsg(""), 2000);
+      setTimeout(() => setMsg(null), 2000);
     }
   }
 
@@ -55,7 +55,7 @@ export default function QuickMemo({ tasks }: { tasks: { id: number; title: strin
           {busy ? "…" : "记录"}
         </button>
       </form>
-      {msg && <p className="mt-2 text-xs text-emerald-600">{msg}</p>}
+      {msg && <p className={`mt-2 text-xs ${msg.ok ? "text-emerald-600" : "text-red-600"}`}>{msg.text}</p>}
     </section>
   );
 }

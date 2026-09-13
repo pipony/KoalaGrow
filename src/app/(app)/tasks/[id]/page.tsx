@@ -28,16 +28,16 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
   return (
     <main className="mx-auto max-w-4xl space-y-4 px-4 py-6">
       <Link href="/tasks" className="text-sm text-gray-500 hover:text-gray-900">← 学习池</Link>
-      {/* 不加 key={updatedAt}：避免兄弟编辑器保存后 updatedAt 变化导致全部组件重挂载、未保存草稿丢失 */}
-      <TaskBasicInfo task={detail.task} days={detail.days} />
+      {/* key 只用 task.id（稳定，不含 updatedAt）：既防跨任务复用旧 state，又避免兄弟保存后 updatedAt 变化导致重挂载丢草稿 */}
+      <TaskBasicInfo key={`info-${detail.task.id}`} task={detail.task} days={detail.days} />
       <div className="flex justify-end">
         <CopyButton data={{ task: detail.task, subtasks: detail.subtasks, resources: detail.resources, events: detail.events }} />
       </div>
-      <StartTimerButton taskId={detail.task.id} activeTimer={timer} />
-      <NotesEditor taskId={detail.task.id} field="notes"
+      <StartTimerButton key={`timer-${detail.task.id}`} taskId={detail.task.id} activeTimer={timer} />
+      <NotesEditor key={`notes-${detail.task.id}`} taskId={detail.task.id} field="notes"
         initialNotes={detail.task.notes} updatedAt={detail.task.updatedAt}
         title="📝 学习笔记" placeholder="记录学习细节、代码片段、命令、踩坑……（支持 Markdown）" />
-      <NotesEditor taskId={detail.task.id} field="questions"
+      <NotesEditor key={`q-${detail.task.id}`} taskId={detail.task.id} field="questions"
         initialNotes={detail.task.questions} updatedAt={detail.task.updatedAt}
         title="❓ 卡壳与待推进（？）" placeholder="现在卡在哪里？想问 AI 什么？写在这里，首页会汇总" />
       <SubtaskList taskId={detail.task.id} initial={detail.subtasks} />
