@@ -60,6 +60,31 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
     }
   }
 
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkText, setBulkText] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkError, setBulkError] = useState("");
+  async function importBulk() {
+    if (bulkBusy) return;
+    if (!bulkText.trim()) return;
+    setBulkBusy(true);
+    setBulkError("");
+    try {
+      const res = await api(`/api/tasks/${taskId}/subtasks`, {
+        method: "POST",
+        body: JSON.stringify({ titles: bulkText.split("\n") }),
+      });
+      setItems([...items, ...(res as { items: Subtask[] }).items]);
+      setBulkText("");
+      setBulkOpen(false);
+      router.refresh();
+    } catch (e) {
+      setBulkError((e as Error).message);
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   const [moving, setMoving] = useState(false);
   async function move(id: number, direction: "up" | "down") {
     setMoving(true);
@@ -117,7 +142,24 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
           placeholder="新的子任务，回车添加" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <button onClick={add} disabled={busy || !title.trim()}
           className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">添加</button>
+        <button onClick={() => setBulkOpen(!bulkOpen)}
+          className="rounded-[10px] bg-orange-100 px-3 py-1.5 text-sm text-orange-700 hover:bg-orange-200">批量</button>
       </div>
+      {bulkOpen && (
+        <div className="space-y-2 rounded-[10px] border border-orange-200 bg-orange-50 p-3">
+          <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} rows={4}
+            placeholder={"每行一个子任务，如：\nBuffer Pool\nLRU 列表\n脏页刷新"}
+            className="w-full rounded-[10px] border border-orange-200 bg-white p-2 text-sm focus:border-orange-600 focus:outline-none" />
+          {bulkError && <p className="text-xs text-red-600">{bulkError}</p>}
+          <div className="flex justify-end gap-2">
+            <button onClick={() => setBulkOpen(false)} className="rounded-[10px] px-3 py-1 text-xs text-gray-500 hover:bg-orange-100">取消</button>
+            <button onClick={importBulk} disabled={bulkBusy || !bulkText.trim()}
+              className="rounded-[10px] bg-orange-100 px-3 py-1 text-xs text-orange-700 hover:bg-orange-200 disabled:opacity-50">
+              {bulkBusy ? "导入中…" : "导入"}
+            </button>
+          </div>
+        </div>
+      )}
       {error && <p className="text-sm text-red-600">{error}</p>}
     </section>
   );

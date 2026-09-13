@@ -19,6 +19,24 @@ export function createSubtask(db: Db, taskId: number, input: { title: string }):
   return row;
 }
 
+/** 批量创建子任务：按传入顺序接续排序；titles 去空白行后为空则返回 []（调用方不刷新） */
+export function createSubtasks(db: Db, taskId: number, titles: string[]): Subtask[] {
+  const clean = titles.map((t) => t.trim()).filter(Boolean);
+  if (clean.length === 0) return [];
+  const [task] = db.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, taskId)).all();
+  if (!task) throw new NotFoundError("任务不存在");
+  const [{ next }] = db
+    .select({ next: sql<number>`coalesce(max(${subtasks.sortOrder}), -1) + 1` })
+    .from(subtasks)
+    .where(eq(subtasks.taskId, taskId))
+    .all();
+  return db
+    .insert(subtasks)
+    .values(clean.map((title, i) => ({ taskId, title, sortOrder: Number(next) + i })))
+    .returning()
+    .all();
+}
+
 export function updateSubtask(
   db: Db,
   id: number,

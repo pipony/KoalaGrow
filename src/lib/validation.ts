@@ -23,9 +23,14 @@ export const updateTaskSchema = z.object({
   updatedAt: z.string().min(1, "缺少 updatedAt"), // 乐观锁
 });
 
-export const subtaskCreateSchema = z.object({
-  title: z.string().trim().min(1, "标题不能为空").max(200, "标题最长 200 字"),
-});
+/** 单条 { title } 或批量 { titles }（每行一条，一次最多 100 条；空白行放行，由 service 过滤） */
+export const subtaskCreateSchema = z.union([
+  z.object({ title: z.string().trim().min(1, "标题不能为空").max(200, "标题最长 200 字") }),
+  z.object({
+    titles: z.array(z.string().trim().max(200, "标题最长 200 字"))
+      .min(1, "至少一行").max(100, "一次最多 100 条"),
+  }),
+]);
 
 export const subtaskUpdateSchema = z.object({
   title: z.string().trim().min(1, "标题不能为空").max(200, "标题最长 200 字").optional(),
