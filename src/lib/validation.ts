@@ -20,3 +20,25 @@ export const updateTaskSchema = z.object({
   questions: z.string().max(50_000).optional(),
   updatedAt: z.string().min(1, "缺少 updatedAt"), // 乐观锁
 });
+
+export const subtaskCreateSchema = z.object({
+  title: z.string().trim().min(1, "标题不能为空").max(200),
+});
+
+export const subtaskUpdateSchema = z.object({
+  title: z.string().trim().min(1, "标题不能为空").max(200).optional(),
+  done: z.boolean().optional(),
+  notes: z.string().max(50_000).optional(),
+});
+
+export const resourceCreateSchema = z.object({
+  title: z.string().trim().min(1, "标题不能为空").max(200),
+  url: z.string().trim().min(1, "URL 不能为空").max(2000),
+  note: z.string().max(1000).optional().default(""),
+});
+
+export const resourceUpdateSchema = z.object({
+  title: z.string().trim().min(1, "标题不能为空").max(200).optional(),
+  url: z.string().trim().min(1, "URL 不能为空").max(2000).optional(),
+  note: z.string().max(1000).optional(),
+});

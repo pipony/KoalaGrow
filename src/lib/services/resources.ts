@@ -1,0 +1,43 @@
+import { eq, sql } from "drizzle-orm";
+import type { Db } from "@/db";
+import { tasks, resources, type Resource } from "@/db/schema";
+import { NotFoundError } from "@/lib/errors";
+
+export function createResource(
+  db: Db,
+  taskId: number,
+  input: { title: string; url: string; note?: string },
+): Resource {
+  const [task] = db.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, taskId)).all();
+  if (!task) throw new NotFoundError("任务不存在");
+  const [{ next }] = db
+    .select({ next: sql<number>`coalesce(max(${resources.sortOrder}), -1) + 1` })
+    .from(resources)
+    .where(eq(resources.taskId, taskId))
+    .all();
+  const [row] = db
+    .insert(resources)
+    .values({ taskId, title: input.title, url: input.url, note: input.note ?? "", sortOrder: Number(next) })
+    .returning()
+    .all();
+  return row;
+}
+
+export function updateResource(
+  db: Db,
+  id: number,
+  patch: { title?: string; url?: string; note?: string },
+): Resource {
+  const values: Partial<Resource> = {};
+  if (patch.title !== undefined) values.title = patch.title;
+  if (patch.url !== undefined) values.url = patch.url;
+  if (patch.note !== undefined) values.note = patch.note;
+  const [row] = db.update(resources).set(values).where(eq(resources.id, id)).returning().all();
+  if (!row) throw new NotFoundError("资源不存在");
+  return row;
+}
+
+export function deleteResource(db: Db, id: number): void {
+  const [row] = db.delete(resources).where(eq(resources.id, id)).returning().all();
+  if (!row) throw new NotFoundError("资源不存在");
+}
