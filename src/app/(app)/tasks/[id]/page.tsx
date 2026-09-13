@@ -7,6 +7,7 @@ import TaskBasicInfo from "@/components/TaskBasicInfo";
 import NotesEditor from "@/components/NotesEditor";
 import SubtaskList from "@/components/SubtaskList";
 import ResourceList from "@/components/ResourceList";
+import EventTimeline from "@/components/EventTimeline";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
         title="❓ 卡壳与待推进（？）" placeholder="现在卡在哪里？想问 AI 什么？写在这里，首页会汇总" />
       <SubtaskList taskId={detail.task.id} initial={detail.subtasks} />
       <ResourceList taskId={detail.task.id} initial={detail.resources} />
-      {/* Task 13 在此追加：EventTimeline */}
+      <EventTimeline taskId={detail.task.id} initial={detail.events} />
     </main>
   );
 }

@@ -1,0 +1,87 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/client";
+import type { LearningEvent } from "@/db/schema";
+
+export default function EventTimeline({ taskId, initial }: { taskId: number; initial: LearningEvent[] }) {
+  const router = useRouter();
+  const [events, setEvents] = useState(initial);
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [minutes, setMinutes] = useState("");
+  const [memo, setMemo] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const byDate = useMemo(() => {
+    const m = new Map<string, LearningEvent[]>();
+    for (const e of events) {
+      const list = m.get(e.eventDate) ?? [];
+      list.push(e);
+      m.set(e.eventDate, list);
+    }
+    return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  }, [events]);
+
+  async function add() {
+    if (!memo.trim() && !minutes) return; // 至少有时长或 memo
+    setBusy(true);
+    try {
+      const e = (await api(`/api/tasks/${taskId}/events`, {
+        method: "POST",
+        body: JSON.stringify({
+          eventDate: date,
+          durationMin: minutes ? Number(minutes) : null,
+          memo: memo.trim() || null,
+        }),
+      })) as LearningEvent;
+      setEvents([e, ...events]);
+      setMinutes(""); setMemo("");
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(e: LearningEvent) {
+    setEvents(events.filter((i) => i.id !== e.id));
+    await api(`/api/events/${e.id}`, { method: "DELETE" });
+    router.refresh();
+  }
+
+  return (
+    <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+      <h2 className="font-semibold">📅 学习记录</h2>
+      <div className="flex flex-wrap gap-2">
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
+          className="rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+        <input type="number" min={0} placeholder="分钟" value={minutes} onChange={(e) => setMinutes(e.target.value)}
+          className="w-20 rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+        <input value={memo} onChange={(e) => setMemo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()}
+          placeholder="学了什么？（memo）" className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+        <button onClick={add} disabled={busy}
+          className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">记一笔</button>
+      </div>
+      <div className="space-y-4">
+        {byDate.map(([d, list]) => (
+          <div key={d}>
+            <div className="mb-1 text-xs font-medium text-gray-400">
+              {d} · 学习 {list.reduce((s, e) => s + (e.durationMin ?? 0), 0)} 分钟
+            </div>
+            <ul className="space-y-1 border-l-2 border-gray-100 pl-4">
+              {list.map((e) => (
+                <li key={e.id} className="group flex items-baseline gap-2 text-sm">
+                  <span className="w-14 shrink-0 text-gray-500">{e.durationMin != null ? `${e.durationMin}min` : "打卡"}</span>
+                  <span className="flex-1 text-gray-800">{e.memo ?? <span className="text-gray-300">（无 memo）</span>}</span>
+                  <button onClick={() => remove(e)}
+                    className="text-xs text-gray-300 opacity-0 group-hover:opacity-100 hover:text-red-600">删除</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {byDate.length === 0 && <p className="py-4 text-center text-sm text-gray-400">还没有学习记录，记第一笔吧</p>}
+      </div>
+    </section>
+  );
+}
