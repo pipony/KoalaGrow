@@ -8,7 +8,7 @@ export default function LogoutButton() {
   const [loading, setLoading] = useState(false);
   return (
     <button
-      className="text-sm text-gray-500 hover:text-gray-900"
+      className="text-sm text-gray-500 hover:text-gray-800"
       disabled={loading}
       onClick={async () => {
         setLoading(true);

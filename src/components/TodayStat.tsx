@@ -16,10 +16,10 @@ export default function TodayStat({ minutes, timer }: { minutes: number; timer: 
   const total = minutes + liveMin;
 
   return (
-    <section className="rounded-xl bg-white p-8 text-center shadow-sm">
-      <div className="text-5xl font-bold text-gray-900">
+    <section className="rounded-2xl bg-white p-8 text-center shadow-sm">
+      <div className="text-5xl font-bold text-gray-800">
         {total}
-        <span className="ml-1 text-lg font-normal text-gray-400">min</span>
+        <span className="ml-1 text-lg font-normal text-gray-500">min</span>
       </div>
       <div className="mt-1 text-sm text-gray-500">
         今日学习{timer ? "（含计时中）" : ""}

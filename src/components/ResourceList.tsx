@@ -64,25 +64,25 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
   }
 
   return (
-    <section className="space-y-2 rounded-xl bg-white p-5 shadow-sm">
+    <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm">
       <h2 className="font-semibold">🔗 资源链接</h2>
       <ul className="space-y-1">
         {items.map((r, idx) => (
-          <li key={r.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-gray-50">
+          <li key={r.id} className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-orange-50">
             {editing?.id === r.id ? (
               <div className="flex flex-1 flex-wrap gap-2">
                 <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                  className="w-40 rounded border border-gray-200 px-2 py-1 text-sm" />
+                  className="w-40 rounded border border-orange-200 px-2 py-1 text-sm" />
                 <input value={editing.url} onChange={(e) => setEditing({ ...editing, url: e.target.value })}
-                  className="flex-1 rounded border border-gray-200 px-2 py-1 text-sm" />
+                  className="flex-1 rounded border border-orange-200 px-2 py-1 text-sm" />
                 <input value={editing.note} onChange={(e) => setEditing({ ...editing, note: e.target.value })}
-                  placeholder="备注" className="w-32 rounded border border-gray-200 px-2 py-1 text-sm" />
-                <button onClick={saveEdit} className="rounded bg-gray-900 px-2 py-1 text-xs text-white">保存</button>
+                  placeholder="备注" className="w-32 rounded border border-orange-200 px-2 py-1 text-sm" />
+                <button onClick={saveEdit} className="rounded bg-orange-500 px-2 py-1 text-xs text-white">保存</button>
                 <button onClick={() => setEditing(null)} className="text-xs text-gray-500">取消</button>
               </div>
             ) : (
               <>
-                <a href={r.url} target="_blank" rel="noreferrer" className="flex-1 truncate text-sm text-blue-700 hover:underline">
+                <a href={r.url} target="_blank" rel="noreferrer" className="flex-1 truncate text-sm text-orange-700">
                   {r.title}
                 </a>
                 <button
@@ -97,7 +97,7 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
                   className="text-xs text-gray-300 hover:text-gray-600 disabled:opacity-30"
                   title="下移"
                 >↓</button>
-                {r.note && <span className="text-xs text-gray-400">{r.note}</span>}
+                {r.note && <span className="text-xs text-gray-500">{r.note}</span>}
                 <button onClick={() => setEditing(r)} className="text-xs text-gray-300 hover:text-gray-600">编辑</button>
                 <button onClick={() => remove(r)} className="text-xs text-gray-300 hover:text-red-600">删除</button>
               </>
@@ -107,11 +107,11 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
       </ul>
       <div className="flex gap-2 pt-1">
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="标题"
-          className="w-36 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+          className="w-36 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…"
-          className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+          className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
         <button onClick={add} disabled={!title.trim() || !url.trim()}
-          className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">添加</button>
+          className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">添加</button>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </section>

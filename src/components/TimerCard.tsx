@@ -78,24 +78,24 @@ export default function TimerCard({ initialTimer }: { initialTimer: ActiveTimer 
   }
 
   return (
-    <section className="rounded-xl bg-gray-900 p-5 text-white shadow-sm">
+    <section className="rounded-2xl bg-orange-500 p-5 text-white shadow-sm">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-xs text-gray-400">⏱ 正在学习</div>
+          <div className="text-xs text-orange-100">⏱ 正在学习</div>
           <div className="mt-1 font-semibold">{timer.taskTitle}</div>
         </div>
         <div className="font-mono text-3xl font-bold tabular-nums">{fmtElapsed(elapsedMs)}</div>
       </div>
       <button
         onClick={openDialog}
-        className="mt-3 w-full rounded-lg bg-white/10 py-2 text-sm hover:bg-white/20"
+        className="mt-3 w-full rounded-[10px] bg-white/20 py-2 text-sm hover:bg-white/30"
       >
         停止并记录
       </button>
 
       {open && (
         <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/50 px-4" onClick={() => setOpen(false)}>
-          <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 text-gray-900 shadow-lg" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 text-gray-800 shadow-lg" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold">停止计时</h2>
             <p className="text-sm text-gray-500">
               已计时 {fmtElapsed(elapsedMs)}{over8h && <span className="text-red-600">（超过 8 小时，请填写实际学习时长）</span>}
@@ -104,24 +104,24 @@ export default function TimerCard({ initialTimer }: { initialTimer: ActiveTimer 
               type="number" min={0} max={1440} value={duration}
               onChange={(e) => setDuration(e.target.value)}
               placeholder="学习时长（分钟）"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-gray-500 focus:outline-none"
+              className="w-full rounded-[10px] border border-orange-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none"
             />
             <textarea
               value={memo} onChange={(e) => setMemo(e.target.value)} rows={3}
               placeholder="这次学了什么？（memo，可选）"
-              className="w-full rounded-lg border border-gray-300 p-2 text-sm focus:border-gray-500 focus:outline-none"
+              className="w-full rounded-[10px] border border-orange-200 p-2 text-sm focus:border-orange-400 focus:outline-none"
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <div className="flex justify-between pt-2">
-              <button onClick={cancel} disabled={busy} className="rounded-lg px-3 py-2 text-sm text-gray-500 hover:bg-gray-100">
+              <button onClick={cancel} disabled={busy} className="rounded-[10px] px-3 py-2 text-sm text-gray-500 hover:bg-orange-100">
                 放弃不计
               </button>
               <div className="flex gap-2">
-                <button onClick={() => setOpen(false)} className="rounded-lg px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">继续计时</button>
+                <button onClick={() => setOpen(false)} className="rounded-[10px] px-4 py-2 text-sm text-gray-600 hover:bg-orange-100">继续计时</button>
                 <button
                   onClick={stop}
                   disabled={busy || (over8h && !duration)}
-                  className="rounded-lg bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
+                  className="rounded-[10px] bg-orange-500 px-4 py-2 text-sm text-white hover:bg-orange-600 disabled:opacity-50"
                 >
                   {busy ? "保存中…" : "停止并记录"}
                 </button>

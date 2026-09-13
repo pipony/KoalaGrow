@@ -32,14 +32,14 @@ export default function StartTimerButton({
 
   if (mine) {
     return (
-      <div className="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-1.5 text-sm text-gray-600">
+      <div className="flex items-center gap-2 rounded-lg bg-orange-50 px-3 py-1.5 text-sm text-gray-600">
         ⏱ 本任务计时中，去首页停止并记录
       </div>
     );
   }
   if (activeTimer) {
     return (
-      <div className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm text-gray-500">
+      <div className="rounded-lg bg-orange-50 px-3 py-1.5 text-sm text-gray-500">
         ⏱ 「{activeTimer.taskTitle}」计时中，先停止它
       </div>
     );
@@ -49,7 +49,7 @@ export default function StartTimerButton({
       <button
         onClick={start}
         disabled={busy}
-        className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm text-white hover:bg-emerald-500 disabled:opacity-50"
+        className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50"
       >
         {busy ? "开始中…" : "▶ 开始学习（正计时）"}
       </button>

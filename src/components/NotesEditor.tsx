@@ -48,10 +48,10 @@ export default function NotesEditor({
   }
 
   return (
-    <section className="space-y-2 rounded-xl bg-white p-5 shadow-sm">
+    <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
-        <button onClick={() => setPreview(!preview)} className="text-xs text-gray-500 hover:text-gray-900">
+        <button onClick={() => setPreview(!preview)} className="text-xs text-gray-500 hover:text-gray-800">
           {preview ? "编辑" : "预览"}
         </button>
       </div>
@@ -61,11 +61,11 @@ export default function NotesEditor({
         </div>
       ) : (
         <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} rows={10}
-          className="w-full rounded-lg border border-gray-200 p-3 font-mono text-sm focus:border-gray-500 focus:outline-none" />
+          className="w-full rounded-[10px] border border-orange-200 p-3 font-mono text-sm focus:border-orange-400 focus:outline-none" />
       )}
       {error && <p className="text-sm text-red-600">{error} <button className="underline" onClick={() => router.refresh()}>刷新</button></p>}
       <button onClick={save} disabled={state === "saving"}
-        className="rounded-lg bg-gray-900 px-4 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">
+        className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">
         {state === "saving" ? "保存中…" : state === "saved" ? "已保存 ✓" : "保存"}
       </button>
     </section>

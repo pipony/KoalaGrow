@@ -25,7 +25,7 @@ export default function CopyAllQuestionsButton({ items }: { items: TaskQuestions
         setTimeout(() => setState("idle"), 1500);
       }}
       disabled={items.length === 0}
-      className={`rounded-lg px-4 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50 ${state === "failed" ? "bg-red-600" : "bg-gray-900"}`}
+      className={`rounded-[10px] px-4 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50 ${state === "failed" ? "bg-red-600" : "bg-orange-500"}`}
     >
       {state === "done" ? "已复制 ✓" : state === "failed" ? "复制失败" : "复制全部（问 AI）"}
     </button>

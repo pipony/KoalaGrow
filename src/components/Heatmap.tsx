@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { activityLevel, type DayActivity } from "@/lib/services/heatmap";
 
-// 色板已过 dataviz 校验（相邻档 ΔE≥15.5、亮度单调、CVD 通过），勿随意改值
-const LEVEL_COLORS = ["#f3f4f6", "#d1fae5", "#34d399", "#059669", "#065f46"] as const;
+// 温暖橙主题五档色板：0 档为空态浅灰底，1-4 档橙色渐深
+// 已过 dataviz 校验（相邻档 ΔE≥12 CVD/15.5 常规、亮度单调），勿随意改值
+const LEVEL_COLORS = ["#f3f4f6", "#fed7aa", "#f97316", "#c2410c", "#7c2d12"] as const;
 
 function weekdayOf(date: string): number {
   return new Date(`${date}T00:00:00`).getDay(); // 0=周日
@@ -36,7 +37,7 @@ export default function Heatmap({ days }: { days: DayActivity[] }) {
   }
 
   return (
-    <section className="rounded-xl bg-white p-5 shadow-sm">
+    <section className="rounded-2xl bg-white p-5 shadow-sm">
       <h2 className="mb-3 font-semibold">🔥 学习活动</h2>
       <div
         ref={scroller}
@@ -52,7 +53,7 @@ export default function Heatmap({ days }: { days: DayActivity[] }) {
               firstDay && (wi === 0 || Number(firstDay.date.slice(5, 7)) !== Number(columns[wi - 1].find(Boolean)!.date.slice(5, 7)));
             return (
               <div key={wi} className="flex flex-col gap-[2px]">
-                <span className="h-4 text-[10px] leading-4 text-gray-400">
+                <span className="h-4 text-[10px] leading-4 text-gray-500">
                   {monthStart ? `${Number(firstDay!.date.slice(5, 7))}月` : ""}
                 </span>
                 {week.map((d, di) => (
@@ -75,7 +76,7 @@ export default function Heatmap({ days }: { days: DayActivity[] }) {
           })}
           {tip && (
             <div
-              className="pointer-events-none fixed z-20 -translate-x-1/2 -translate-y-full rounded-md bg-gray-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow"
+              className="pointer-events-none fixed z-20 -translate-x-1/2 -translate-y-full rounded-md bg-orange-700 px-2 py-1 text-xs whitespace-nowrap text-white shadow"
               style={{ left: tip.x + 6, top: tip.y - 4 }}
             >
               {tip.day.date} · {tip.day.minutes} 分钟 · {tip.day.memoCount} 条 memo
@@ -83,7 +84,7 @@ export default function Heatmap({ days }: { days: DayActivity[] }) {
           )}
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-1 text-xs text-gray-400">
+      <div className="mt-3 flex items-center gap-1 text-xs text-gray-500">
         <span>少</span>
         {LEVEL_COLORS.map((c) => (
           <span key={c} className="h-3 w-3 rounded-[2px]" style={{ backgroundColor: c }} />

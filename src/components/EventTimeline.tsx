@@ -61,25 +61,25 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
   }
 
   return (
-    <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm">
+    <section className="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
       <h2 className="font-semibold">📅 学习记录</h2>
       <div className="flex flex-wrap gap-2">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
-          className="rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+          className="rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
         <input type="number" min={0} placeholder="分钟" value={minutes} onChange={(e) => setMinutes(e.target.value)}
-          className="w-20 rounded-lg border border-gray-200 px-2 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+          className="w-20 rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
         <input value={memo} onChange={(e) => setMemo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()}
-          placeholder="学了什么？（memo）" className="flex-1 rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:border-gray-500 focus:outline-none" />
+          placeholder="学了什么？（memo）" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-none" />
         <button onClick={add} disabled={busy}
-          className="rounded-lg bg-gray-900 px-3 py-1.5 text-sm text-white hover:bg-gray-700 disabled:opacity-50">记一笔</button>
+          className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">记一笔</button>
       </div>
       <div className="space-y-4">
         {byDate.map(([d, list]) => (
           <div key={d}>
-            <div className="mb-1 text-xs font-medium text-gray-400">
+            <div className="mb-1 text-xs font-medium text-gray-500">
               {d} · 学习 {list.reduce((s, e) => s + (e.durationMin ?? 0), 0)} 分钟
             </div>
-            <ul className="space-y-1 border-l-2 border-gray-100 pl-4">
+            <ul className="space-y-1 border-l-2 border-orange-100 pl-4">
               {list.map((e) => (
                 <li key={e.id} className="flex items-baseline gap-2 text-sm">
                   <span className="w-14 shrink-0 text-gray-500">{e.durationMin != null ? `${e.durationMin}min` : "打卡"}</span>

@@ -20,23 +20,23 @@ export default function CopyButton({ data }: { data: TaskDetailData }) {
 
   return (
     <div className="flex items-center gap-1">
-      <div className="flex overflow-hidden rounded-lg border border-gray-200 text-xs">
+      <div className="flex overflow-hidden rounded-[10px] border border-orange-200 text-xs">
         <button
           onClick={() => setFormat("md")}
-          className={`px-2 py-1 ${format === "md" ? "bg-gray-900 text-white" : "bg-white text-gray-500"}`}
+          className={`px-2 py-1 ${format === "md" ? "bg-orange-500 text-white" : "bg-white text-gray-500"}`}
         >
           MD
         </button>
         <button
           onClick={() => setFormat("json")}
-          className={`px-2 py-1 ${format === "json" ? "bg-gray-900 text-white" : "bg-white text-gray-500"}`}
+          className={`px-2 py-1 ${format === "json" ? "bg-orange-500 text-white" : "bg-white text-gray-500"}`}
         >
           JSON
         </button>
       </div>
       <button
         onClick={copy}
-        className={`rounded-lg border border-gray-200 px-3 py-1 text-xs ${state === "failed" ? "text-red-600" : "text-gray-600"} hover:bg-gray-50`}
+        className={`rounded-[10px] border border-orange-200 px-3 py-1 text-xs ${state === "failed" ? "text-red-600" : "text-gray-600"} hover:bg-orange-50`}
       >
         {state === "done" ? "已复制 ✓" : state === "failed" ? "复制失败" : "复制任务"}
       </button>
