@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LogoutButton from "./LogoutButton";
+import SearchBox from "./SearchBox";
 
 export default function TopBar() {
   return (
@@ -14,7 +15,10 @@ export default function TopBar() {
             <Link href="/memos" className="hover:text-gray-900">Memo</Link>
           </nav>
         </div>
-        <LogoutButton />
+        <div className="flex items-center gap-4">
+          <SearchBox />
+          <LogoutButton />
+        </div>
       </div>
     </header>
   );
