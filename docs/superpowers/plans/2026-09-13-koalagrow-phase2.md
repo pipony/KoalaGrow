@@ -386,7 +386,7 @@ describe("startTimer / getActiveTimer", () => {
 
 describe("stopTimer", () => {
   it("45 分钟前开始 → 生成 45min 事件并清行", () => {
-    seedTimer(db, taskId, new Date(Date.now() - 45.5 * 60_000).toISOString());
+    seedTimer(db, taskId, new Date(Date.now() - 45.2 * 60_000).toISOString());
     const { event } = stopTimer(db, { memo: "看了 LRU" });
     expect(event.durationMin).toBe(45);
     expect(event.memo).toBe("看了 LRU");
@@ -416,6 +416,7 @@ describe("cancelTimer", () => {
     expect(() => cancelTimer(db)).toThrow(NotFoundError);
   });
 });
+```
 
 - [ ] **Step 2: schema 追加 timers 表并生成迁移**
 
@@ -479,7 +480,7 @@ export function stopTimer(
   const active = getActiveTimer(db);
   if (!active) throw new NotFoundError("没有进行中的计时");
   const elapsedMin = Math.max(1, Math.round((Date.now() - new Date(active.startedAt).getTime()) / 60_000));
-  let duration = opts.durationMin ?? elapsedMin;
+  const duration = opts.durationMin ?? elapsedMin;
   if (opts.durationMin == null && elapsedMin > 480) {
     throw new ConflictError("计时超过 8 小时，请填写实际时长后停止");
   }
