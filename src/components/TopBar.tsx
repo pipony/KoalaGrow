@@ -11,6 +11,7 @@ export default function TopBar() {
             <Link href="/" className="hover:text-gray-900">首页</Link>
             <Link href="/tasks" className="hover:text-gray-900">学习池</Link>
             <Link href="/questions" className="hover:text-gray-900">问题</Link>
+            <Link href="/memos" className="hover:text-gray-900">Memo</Link>
           </nav>
         </div>
         <LogoutButton />
