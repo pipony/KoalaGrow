@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Markdown from "react-markdown";
 import { getDb } from "@/db";
 import { openQuestions } from "@/lib/services/questions";
 import CopyAllQuestionsButton from "@/components/CopyAllQuestionsButton";
@@ -26,9 +25,14 @@ export default function QuestionsPage() {
               </Link>
               <CopyQuestionButton title={q.title} questions={q.questions} />
             </div>
-            <div className="prose prose-sm max-w-none text-gray-800">
-              <Markdown>{q.questions}</Markdown>
-            </div>
+            <ul className="space-y-1.5">
+              {q.questions.split("\n").map((s) => s.trim()).filter(Boolean).map((line, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm">
+                  <span className="text-amber-600">?</span>
+                  <span className="flex-1 text-gray-800">{line}</span>
+                </li>
+              ))}
+            </ul>
           </section>
         ))
       )}

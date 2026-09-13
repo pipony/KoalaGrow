@@ -141,7 +141,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
           onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder="新的子任务，回车添加" className="flex-1 rounded-[10px] border border-orange-200 px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <button onClick={add} disabled={busy || !title.trim()}
-          className="rounded-[10px] bg-orange-500 px-3 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50">添加</button>
+          className="rounded-[10px] bg-orange-100 px-3 py-1.5 text-sm text-orange-700 hover:bg-orange-200 disabled:opacity-50">添加</button>
         <button onClick={() => setBulkOpen(!bulkOpen)}
           className="rounded-[10px] bg-orange-100 px-3 py-1.5 text-sm text-orange-700 hover:bg-orange-200">批量</button>
       </div>

@@ -69,7 +69,7 @@ export default function QuestionList({
       )}
       <div className="flex gap-2 pt-1">
         <input value={text} onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && add()}
+          onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && add()}
           placeholder="新的问题，回车添加"
           className="flex-1 rounded-[10px] border border-orange-200 bg-white px-3 py-1.5 text-sm focus:border-orange-600 focus:outline-none" />
         <button onClick={add} disabled={busy || !text.trim()}
