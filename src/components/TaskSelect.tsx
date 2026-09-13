@@ -27,6 +27,8 @@ export default function TaskSelect({
     <div ref={ref} className="relative">
       <button
         type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         className="flex w-44 items-center justify-between gap-1 rounded-[10px] border border-orange-200 bg-white px-3 py-2 text-sm text-gray-800 hover:border-orange-300 focus:border-orange-600 focus:outline-none"
       >
@@ -34,12 +36,14 @@ export default function TaskSelect({
         <span className={`text-xs text-gray-500 transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
       </button>
       {open && (
-        <div className="absolute z-20 mt-1 max-h-56 w-56 overflow-y-auto rounded-[10px] border border-orange-200 bg-white py-1 shadow-lg">
+        <div role="listbox" className="absolute z-20 mt-1 max-h-56 w-56 overflow-y-auto rounded-[10px] border border-orange-200 bg-white py-1 shadow-lg">
           {tasks.length === 0 && <p className="px-3 py-2 text-sm text-gray-500">先去学习池建任务</p>}
           {tasks.map((t) => (
             <button
               key={t.id}
               type="button"
+              role="option"
+              aria-selected={t.id === value}
               onClick={() => { onChange(t.id); setOpen(false); }}
               className={`block w-full truncate px-3 py-1.5 text-left text-sm hover:bg-orange-50 ${t.id === value ? "bg-orange-50 font-medium text-orange-700" : "text-gray-800"}`}
             >

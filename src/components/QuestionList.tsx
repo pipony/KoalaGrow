@@ -46,6 +46,7 @@ export default function QuestionList({
   }
   async function remove(i: number) {
     if (busy) return;
+    setEditing(null); // 删除行会使后续行索引前移，编辑态随之失效，避免 saveEdit 覆盖错行
     const next = items.filter((_, idx) => idx !== i);
     setItems(next);
     await saveQuestions(next);
