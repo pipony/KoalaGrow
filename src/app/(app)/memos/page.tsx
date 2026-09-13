@@ -30,15 +30,15 @@ export default async function MemosPage({
   return (
     <main className="mx-auto max-w-4xl space-y-4 px-4 py-6">
       <h1 className="text-xl font-bold">🗒 Memo 时间线</h1>
-      <form method="get" className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-4 shadow-sm">
+      <form method="get" className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-4 shadow-sm">
         <label className="text-sm text-gray-500">从</label>
         <input type="date" name="from" defaultValue={from}
-          className="rounded-lg border border-gray-200 px-2 py-1.5 text-sm" />
+          className="rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm" />
         <label className="text-sm text-gray-500">到</label>
         <input type="date" name="to" defaultValue={to}
-          className="rounded-lg border border-gray-200 px-2 py-1.5 text-sm" />
+          className="rounded-[10px] border border-orange-200 px-2 py-1.5 text-sm" />
         <button type="submit"
-          className="rounded-lg bg-gray-900 px-4 py-1.5 text-sm text-white hover:bg-gray-700">
+          className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600">
           筛选
         </button>
       </form>
@@ -46,11 +46,11 @@ export default async function MemosPage({
         <p className="py-12 text-center text-gray-400">该时间段还没有学习记录</p>
       ) : (
         [...byDate.entries()].map(([date, items]) => (
-          <section key={date} className="rounded-xl bg-white p-5 shadow-sm">
+          <section key={date} className="rounded-2xl bg-white p-5 shadow-sm">
             <h2 className="mb-2 text-xs font-medium text-gray-400">
               {date} · 共 {items.reduce((s, m) => s + (m.durationMin ?? 0), 0)} 分钟
             </h2>
-            <ul className="space-y-1.5 border-l-2 border-gray-100 pl-4">
+            <ul className="space-y-1.5 border-l-2 border-orange-100 pl-4">
               {items.map((m) => (
                 <li key={m.id} className="flex gap-2 text-sm">
                   <span className="w-32 shrink-0 truncate text-gray-500">{m.taskTitle}</span>
@@ -65,7 +65,7 @@ export default async function MemosPage({
         ))
       )}
       <p className="text-center text-xs text-gray-400">
-        <Link href="/memos" className="hover:text-gray-600">重置为最近 7 天</Link>
+        <Link href="/memos" className="hover:text-gray-500">重置为最近 7 天</Link>
       </p>
     </main>
   );

@@ -18,8 +18,8 @@ export default function QuestionsPage() {
         <p className="py-16 text-center text-gray-400">没有待解决的&quot;？&quot;，去任务详情页记录卡壳点</p>
       ) : (
         items.map((q) => (
-          <section key={q.taskId} className="space-y-2 rounded-xl bg-white p-5 shadow-sm">
-            <Link href={`/tasks/${q.taskId}`} className="font-semibold text-blue-700 hover:underline">
+          <section key={q.taskId} className="space-y-2 rounded-2xl bg-white p-5 shadow-sm">
+            <Link href={`/tasks/${q.taskId}`} className="font-semibold text-orange-700 hover:underline">
               {q.title}
             </Link>
             <div className="prose prose-sm max-w-none text-gray-800">

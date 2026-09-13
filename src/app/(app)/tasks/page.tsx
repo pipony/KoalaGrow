@@ -47,12 +47,12 @@ export default async function TasksPage({
 
       <div className="flex flex-wrap gap-2">
         <Link href={qs({ status: undefined })}
-          className={`rounded-full px-3 py-1 text-sm ${!active ? "bg-gray-900 text-white" : "bg-white text-gray-600 shadow-sm"}`}>
+          className={`rounded-full px-3 py-1 text-sm ${!active ? "bg-orange-500 text-white" : "bg-white text-gray-600 shadow-sm"}`}>
           全部
         </Link>
         {TASK_STATUSES.map((s) => (
           <Link key={s} href={qs({ status: s })}
-            className={`rounded-full px-3 py-1 text-sm ${active === s ? "bg-gray-900 text-white" : "bg-white text-gray-600 shadow-sm"}`}>
+            className={`rounded-full px-3 py-1 text-sm ${active === s ? "bg-orange-500 text-white" : "bg-white text-gray-600 shadow-sm"}`}>
             {STATUS_LABEL[s]} {counts[s]}
           </Link>
         ))}
@@ -63,7 +63,7 @@ export default async function TasksPage({
           <span className="text-xs text-gray-400">分类</span>
           {categories.map((c) => (
             <Link key={c} href={qs({ category: category === c ? undefined : c })}
-              className={`rounded-full border px-2.5 py-0.5 text-xs ${category === c ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-600"}`}>
+              className={`rounded-full border px-2.5 py-0.5 text-xs ${category === c ? "border-orange-500 bg-orange-500 text-white" : "border-orange-200 bg-white text-gray-600"}`}>
               {c}
             </Link>
           ))}
@@ -74,7 +74,7 @@ export default async function TasksPage({
           <span className="text-xs text-gray-400">标签</span>
           {tags.map((t) => (
             <Link key={t} href={qs({ tag: tag === t ? undefined : t })}
-              className={`rounded-full border px-2.5 py-0.5 text-xs ${tag === t ? "border-blue-600 bg-blue-600 text-white" : "border-gray-200 bg-white text-gray-600"}`}>
+              className={`rounded-full border px-2.5 py-0.5 text-xs ${tag === t ? "border-orange-500 bg-orange-500 text-white" : "border-orange-200 bg-white text-gray-600"}`}>
               #{t}
             </Link>
           ))}

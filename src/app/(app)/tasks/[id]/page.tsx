@@ -27,7 +27,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <main className="mx-auto max-w-4xl space-y-4 px-4 py-6">
-      <Link href="/tasks" className="text-sm text-gray-500 hover:text-gray-900">← 学习池</Link>
+      <Link href="/tasks" className="text-sm text-gray-500 hover:text-gray-800">← 学习池</Link>
       {/* key 只用 task.id（稳定，不含 updatedAt）：既防跨任务复用旧 state，又避免兄弟保存后 updatedAt 变化导致重挂载丢草稿 */}
       <TaskBasicInfo key={`info-${detail.task.id}`} task={detail.task} days={detail.days} />
       <div className="flex justify-end">

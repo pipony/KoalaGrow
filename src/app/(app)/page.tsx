@@ -59,7 +59,7 @@ export default function HomePage() {
 
       <Heatmap days={days} />
 
-      <section className="rounded-xl bg-white p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">🔥 继续学习</h2>
         {continuing.length === 0 ? (
           <p className="text-sm text-gray-400">没有进行中的任务，去学习池开始一个吧</p>
@@ -67,7 +67,7 @@ export default function HomePage() {
           <ul className="space-y-2">
             {continuing.map((t) => (
               <li key={t.id}>
-                <Link href={`/tasks/${t.id}`} className="flex items-center justify-between rounded-lg px-3 py-2 hover:bg-gray-50">
+                <Link href={`/tasks/${t.id}`} className="flex items-center justify-between rounded-[10px] px-3 py-2 hover:bg-orange-50">
                   <span className="font-medium">{t.title}</span>
                   <span className="text-xs text-gray-400">
                     {t.lastEventDate ? `最近 ${t.lastEventDate}` : "还没学过"} · 累计 {t.days} 天
@@ -79,7 +79,7 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="rounded-xl bg-white p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">🗒 今日 Memo</h2>
         {stats.events.filter((e) => e.memo).length === 0 ? (
           <p className="text-sm text-gray-400">今天还没有 memo</p>
@@ -96,7 +96,7 @@ export default function HomePage() {
         )}
       </section>
 
-      <section className="rounded-xl bg-white p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">❓ 未解决的问题</h2>
         {questions.length === 0 ? (
           <p className="text-sm text-gray-400">没有卡壳的问题，继续保持</p>
@@ -110,19 +110,19 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <Link href="/questions" className="mt-2 inline-block text-xs text-blue-700 hover:underline">
+            <Link href="/questions" className="mt-2 inline-block text-xs text-orange-700 hover:underline">
               全部 {questions.length} 个任务的问题 →
             </Link>
           </>
         )}
       </section>
 
-      <section className="rounded-xl bg-white p-5 shadow-sm">
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">📚 学习池</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {POOL.map((p) => (
             <Link key={p.key} href={`/tasks?status=${p.key}`}
-              className="rounded-lg border border-gray-100 p-3 text-center hover:border-gray-300">
+              className="rounded-[10px] border border-orange-100 p-3 text-center hover:border-orange-200">
               <div className="text-xl font-bold">{pool[p.key as keyof typeof pool]}</div>
               <div className="mt-0.5 text-xs text-gray-500">{p.label}</div>
             </Link>
