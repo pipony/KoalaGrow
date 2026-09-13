@@ -26,6 +26,7 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
   }, [events]);
 
   async function add() {
+    if (busy) return; // Enter 路径绕过按钮 disabled，防重复提交
     if (!memo.trim() && !minutes) return; // 至少有时长或 memo
     setBusy(true);
     try {

@@ -21,6 +21,8 @@ export function apiError(e: unknown): { body: { error: string }; status: number 
   if (e instanceof ZodError) {
     return { body: { error: e.issues[0]?.message ?? "参数错误" }, status: 400 };
   }
+  // req.json() 对 malformed body 抛 SyntaxError，应回 400 而非 500
+  if (e instanceof SyntaxError) return { body: { error: "请求体不是合法 JSON" }, status: 400 };
   console.error(e);
   return { body: { error: "服务器内部错误" }, status: 500 };
 }

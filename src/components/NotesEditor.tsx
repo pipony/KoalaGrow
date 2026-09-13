@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Markdown from "react-markdown";
 import { api } from "@/lib/client";
@@ -17,6 +17,9 @@ export default function NotesEditor({
 }) {
   const router = useRouter();
   const [text, setText] = useState(initialNotes);
+  // 锁令牌随 prop 同步，草稿不因兄弟编辑器保存而丢失
+  const [lock, setLock] = useState(updatedAt);
+  useEffect(() => setLock(updatedAt), [updatedAt]);
   const [preview, setPreview] = useState(false);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState("");
@@ -25,10 +28,11 @@ export default function NotesEditor({
     setState("saving");
     setError("");
     try {
-      await api(`/api/tasks/${taskId}`, {
+      const updated = (await api(`/api/tasks/${taskId}`, {
         method: "PATCH",
-        body: JSON.stringify({ [field]: text, updatedAt }),
-      });
+        body: JSON.stringify({ [field]: text, updatedAt: lock }),
+      })) as { updatedAt: string };
+      setLock(updated.updatedAt);
       setState("saved");
       router.refresh();
       setTimeout(() => setState("idle"), 1500);

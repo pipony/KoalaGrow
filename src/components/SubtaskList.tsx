@@ -13,6 +13,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
   const [busy, setBusy] = useState(false);
 
   async function add() {
+    if (busy) return; // Enter 路径绕过按钮 disabled，防重复提交
     if (!title.trim()) return;
     setBusy(true);
     try {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { TASK_STATUSES } from "@/lib/validation";
@@ -18,6 +18,9 @@ export default function TaskBasicInfo({ task, days }: { task: Task; days: number
   const [tags, setTags] = useState((JSON.parse(task.tags) as string[]).join(", "));
   const [status, setStatus] = useState(task.status);
   const [progress, setProgress] = useState(task.progress);
+  // 锁令牌随 prop 同步，草稿不因兄弟编辑器保存而丢失
+  const [lock, setLock] = useState(task.updatedAt);
+  useEffect(() => setLock(task.updatedAt), [task.updatedAt]);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState("");
 
@@ -25,7 +28,7 @@ export default function TaskBasicInfo({ task, days }: { task: Task; days: number
     setState("saving");
     setError("");
     try {
-      await api(`/api/tasks/${task.id}`, {
+      const updated = (await api(`/api/tasks/${task.id}`, {
         method: "PATCH",
         body: JSON.stringify({
           title,
@@ -33,9 +36,10 @@ export default function TaskBasicInfo({ task, days }: { task: Task; days: number
           tags: tags.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
           status,
           progress,
-          updatedAt: task.updatedAt,
+          updatedAt: lock,
         }),
-      });
+      })) as { updatedAt: string };
+      setLock(updated.updatedAt);
       setState("saved");
       router.refresh();
       setTimeout(() => setState("idle"), 1500);

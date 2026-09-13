@@ -12,9 +12,14 @@ export default function LogoutButton() {
       disabled={loading}
       onClick={async () => {
         setLoading(true);
-        await fetch("/api/auth/logout", { method: "DELETE" });
-        router.push("/login");
-        router.refresh();
+        try {
+          // 服务端 DELETE 尽力而为清 cookie；失败也照样退出登录导航
+          await fetch("/api/auth/logout", { method: "DELETE" });
+        } finally {
+          router.push("/login");
+          router.refresh();
+          setLoading(false);
+        }
       }}
     >
       {loading ? "退出中…" : "退出"}
