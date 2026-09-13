@@ -12,7 +12,8 @@ const stopSchema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const input = stopSchema.parse(await req.json());
-    return NextResponse.json({ event: stopTimer(getDb(), input) });
+    // stopTimer 返回 { event: LearningEvent }，这里不再二次包装（裁定 6 / Fix round 1）
+    return NextResponse.json(stopTimer(getDb(), input));
   } catch (e) {
     const { body, status } = apiError(e);
     return NextResponse.json(body, { status });
