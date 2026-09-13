@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { subDays, format } from "date-fns";
+import { subDays, format, isValid } from "date-fns";
 import { getDb } from "@/db";
 import { memosInRange } from "@/lib/services/memos";
 
@@ -11,9 +11,11 @@ export default async function MemosPage({
   searchParams: Promise<{ from?: string; to?: string }>;
 }) {
   const sp = await searchParams;
-  const to = sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.to) ? sp.to : format(new Date(), "yyyy-MM-dd");
+  // 正则拦格式 + isValid 拦日历非法串（如 9999-99-99 / 2026-02-30），不合法一律回退默认
+  const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && isValid(new Date(s + "T00:00:00"));
+  const to = sp.to && isDate(sp.to) ? sp.to : format(new Date(), "yyyy-MM-dd");
   const from =
-    sp.from && /^\d{4}-\d{2}-\d{2}$/.test(sp.from)
+    sp.from && isDate(sp.from)
       ? sp.from
       : format(subDays(new Date(to + "T00:00:00"), 6), "yyyy-MM-dd");
   const list = memosInRange(getDb(), from, to);
