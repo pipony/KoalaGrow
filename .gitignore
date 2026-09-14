@@ -44,3 +44,7 @@ next-env.d.ts
 
 # local database
 data/
+
+# production env (deploy); the example template stays committable
+.env.production
+!deploy/.env.production.example

@@ -1,0 +1,121 @@
+# KoalaGrow 部署 Runbook（阿里云 ECS + nginx + pm2）
+
+本 runbook 把一台裸阿里云 ECS 带到 KoalaGrow 的 HTTPS 在线状态。`deploy/deploy.sh`
+负责**可重复**的日常部署；下面第 0–1 节是**一次性**准备。KoalaGrow 是 Next.js
+单体（无独立后端），由 pm2 跑在服务器本地 3200 端口，nginx 全站反代并终结 TLS。
+
+> PWA 安装（加主屏）要求 HTTPS，Let's Encrypt 一步不可省。
+
+---
+
+## 0. 前置
+
+- 本机能 `ssh root@<服务器IP>` **免密登录**（`ssh-copy-id root@<服务器IP>`）。
+- DNS 控制台加 **A 记录**：`<域名> → <服务器IP>`。
+  生效自检：`dig +short <域名>` 返回该 IP 后再进第 1 节
+  （certbot 要校验 DNS 可达）。
+- 本机装好 Node 18+ / npm，仓库已 `npm install`。
+
+## 1. 一次性设置
+
+### 1a. 服务器基础软件
+
+```bash
+ssh root@<服务器IP>
+apt update && apt install -y nginx certbot python3-certbot-nginx sqlite3
+curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt install -y nodejs
+npm install -g pm2
+mkdir -p /opt/koalagrow/data
+```
+
+`sqlite3` 供每日备份脚本（`server-backup.sh` 的 `.backup` 一致性快照）使用。
+
+### 1b. 签发 HTTPS 证书（先于首次部署）
+
+```bash
+certbot certonly --nginx -d <域名>
+```
+
+用 `certonly`：只签证书、**不改任何站点配置**，也不依赖我们的 nginx.conf
+（此时它还没部署上去）。证书落在
+`/etc/letsencrypt/live/<域名>/`，与 `deploy/nginx.conf`
+里的路径一致；自动续期交给 certbot 自带的 systemd timer。
+
+### 1c. 生成 deploy/.env.production（本机）
+
+```bash
+node scripts/hash-password.mjs "生产密码" >> deploy/.env.production
+echo "KOALA_DB_PATH=/opt/koalagrow/data/koala.db" >> deploy/.env.production
+cat deploy/.env.production   # 自检：三行齐全
+```
+
+- 脚本一次输出 `APP_PASSWORD_HASH`（bcrypt 的 `$` 已按 @next/env 口径转义，
+  **勿手改**）和随机 `SESSION_SECRET`（hex）。想换 secret 就用
+  `openssl rand -hex 32` 重新生成一个替换。
+- 该文件已 gitignore，模板见 `deploy/.env.production.example`。
+
+## 2. 日常部署
+
+```bash
+chmod +x deploy/deploy.sh   # 首次
+./deploy/deploy.sh
+```
+
+幂等，重复执行安全。五步：
+
+1. 本地校验 `deploy/.env.production` 存在；
+2. `rsync --delete` 同步源码（`src/ public/ drizzle/ scripts/ deploy/` 及配置）
+   到 `/opt/koalagrow` —— 排除项（`data/`、`.env*`、`node_modules/`、`.next/`）
+   同时受删除保护，**不会清掉服务器数据**；
+3. `scp` 生产环境变量为远端 `/opt/koalagrow/.env`；
+4. 远端 `npm install && npm run build`，`TZ=Asia/Shanghai` 下 pm2 在 **3200** 端口
+   `restart --update-env`（首次则 `start`），并 `pm2 save`；
+5. 安装 nginx 站点（`sites-available/koalagrow` + 软链），`nginx -t` 通过才
+   `reload`；最后挂每日 03:17 备份 cron。
+
+数据库建表/迁移在应用启动时由 drizzle 自动执行（`drizzle/` 随 rsync 同步），
+无需手动 migrate。
+
+## 3. 部署后验证清单
+
+- [ ] `https://<域名>/` → 307 跳 `/login`，输入生产密码可进入；
+- [ ] `curl -sI https://<域名>/manifest.webmanifest` → `200`；
+- [ ] 手机浏览器打开域名 → 分享 → **添加到主屏幕**，考拉图标出现，离线壳可开；
+- [ ] 服务器 `pm2 status`：`koalagrow` 与 `betterwe` 两个应用均 **online**；
+- [ ] betterwe 域名仍返回 `200`（确认 reload 没碰坏其他站点）。
+
+## 4. 运维
+
+| 任务 | 命令 |
+|------|------|
+| 看日志（服务器） | `pm2 logs koalagrow` |
+| 重启（服务器） | `pm2 restart koalagrow` |
+| 状态（服务器） | `pm2 status` |
+| 手动备份（服务器） | `/opt/koalagrow/scripts/server-backup.sh` → `/var/backups/koalagrow/`（cron 每日 03:17，留 7 天） |
+| 恢复数据库（服务器） | `pm2 stop koalagrow` → `gunzip -c /var/backups/koalagrow/koala-YYYY-MM-DD.db.gz > /opt/koalagrow/data/koala.db` → `pm2 start koalagrow` |
+| 证书续期检查（服务器） | `certbot renew --dry-run` |
+| 本机拉取备份 | `scripts/pull-backups.sh`（rsync 到 `~/Backups/KoalaGrow`，留 30 天） |
+| 本机每日自动拉取 | launchd，见下 |
+
+launchd 自动拉取（本机，一次性安装；每天 03:40，晚于服务器 03:17 备份）：
+
+```bash
+cp deploy/com.koalagrow.pull-backup.plist ~/Library/LaunchAgents/
+launchctl load ~/Library/LaunchAgents/com.koalagrow.pull-backup.plist
+```
+
+plist 内 `ProgramArguments` 指向主检出 `/Users/huangxindi/ai/KoalaGrow/scripts/pull-backups.sh`；
+仓库若挪了位置，改 plist 里这一行后重新 `launchctl unload/load`。
+
+## 5. 注意事项
+
+- **绝不手改** `/etc/nginx/sites-enabled/`、`sites-available/` 下其他应用的配置；
+  本项目只写 `koalagrow` 自己的站点文件，且 `nginx -t` 不过就不 reload。
+- 服务器多应用共存约定：**独立端口**（koalagrow=3200）、**独立 pm2 名**
+  （`koalagrow`）、**独立站点文件**（`sites-available/koalagrow`），互不触碰。
+- `deploy/.env.production` 永不入库（`.gitignore` 已含）；密码哈希里的 `$`
+  转义只认 `scripts/hash-password.mjs` 的输出，手敲必坏。
+- SQLite 数据只活在远端 `/opt/koalagrow/data/`，不在 rsync `--delete` 范围；
+  恢复/迁移只动 `data/koala.db` 这一个文件。
+- 改端口/域名需同步三处：`deploy/deploy.sh` 的 `PORT`、`deploy/nginx.conf`
+  的 `proxy_pass` 与 `server_name`、DNS 记录。
