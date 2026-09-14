@@ -20,11 +20,15 @@
 
 ### 1a. 服务器基础软件
 
+> ⚠️ 本服务器已运行其他应用（betterwe）。已有 nginx/Node/pm2 的组件**【跳过对应安装】**，绝不重装或升级系统 Node/npm/pm2——只允许"缺什么补什么"（如仅 sqlite3）。
+
 ```bash
 ssh root@<服务器IP>
-apt update && apt install -y nginx certbot python3-certbot-nginx sqlite3
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt install -y nodejs
-npm install -g pm2
+apt update
+apt install -y nginx certbot python3-certbot-nginx sqlite3   # 已装的项（nginx/certbot）从列表划去，只装缺的
+node -v    # 已 ≥20 则跳过。仅当服务器完全无 Node 时才装（改动系统全局，需人工确认）：
+#   curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt install -y nodejs
+command -v pm2 || npm install -g pm2    # 已有 pm2 则跳过
 mkdir -p /opt/koalagrow/data
 ```
 
@@ -57,7 +61,6 @@ cat deploy/.env.production   # 自检：三行齐全
 ## 2. 日常部署
 
 ```bash
-chmod +x deploy/deploy.sh   # 首次
 ./deploy/deploy.sh
 ```
 
@@ -113,6 +116,8 @@ plist 内 `ProgramArguments` 指向主检出 `/Users/huangxindi/ai/KoalaGrow/scr
   本项目只写 `koalagrow` 自己的站点文件，且 `nginx -t` 不过就不 reload。
 - 服务器多应用共存约定：**独立端口**（koalagrow=3200）、**独立 pm2 名**
   （`koalagrow`）、**独立站点文件**（`sites-available/koalagrow`），互不触碰。
+- `pm2 save` 会把当前全部进程（含 betterwe）写入复活快照——这是期望行为
+  （保持现有应用开机自启），不改变任何运行中进程。
 - `deploy/.env.production` 永不入库（`.gitignore` 已含）；密码哈希里的 `$`
   转义只认 `scripts/hash-password.mjs` 的输出，手敲必坏。
 - SQLite 数据只活在远端 `/opt/koalagrow/data/`，不在 rsync `--delete` 范围；
