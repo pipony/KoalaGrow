@@ -28,6 +28,8 @@ echo "==> [4/5] 远端构建 + pm2 重启..."
 ssh "$REMOTE" bash -s <<EOF
 set -euo pipefail
 cd ${REMOTE_ROOT}
+# 阿里云服务器直连 nodejs.org 会超时——node-gyp 编译 better-sqlite3 需要的 Node 头文件走 npmmirror 镜像
+export npm_config_disturl=https://npmmirror.com/mirrors/node/
 npm install
 npm run build
 # 时区口径与端口固化进 pm2 环境
