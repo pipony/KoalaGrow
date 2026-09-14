@@ -1,0 +1,14 @@
+{
+  "name": "KoalaGrow 学习记录",
+  "short_name": "KoalaGrow",
+  "description": "个人学习地图：任务、计时、热力图与复盘",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF7ED",
+  "theme_color": "#F97316",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
