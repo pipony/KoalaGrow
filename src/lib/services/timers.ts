@@ -35,19 +35,23 @@ export function stopTimer(
   if (opts.durationMin == null && elapsedMin > 480) {
     throw new ConflictError("计时超过 8 小时，请填写实际时长后停止");
   }
-  const [event] = db
-    .insert(learningEvents)
-    .values({
-      taskId: active.taskId,
-      eventDate: format(new Date(), "yyyy-MM-dd"), // 服务器本地日期（README 注明 Asia/Shanghai）
-      durationMin: duration,
-      memo: opts.memo ?? null,
-      source: "timer",
-      createdAt: new Date().toISOString(),
-    })
-    .returning()
-    .all();
-  db.delete(timers).where(eq(timers.id, 1)).run();
+  // 事务：insert 学习事件 + 删除计时行原子生效，避免中途失败出现"已记事件但计时仍在"
+  const event = db.transaction((tx) => {
+    const [event] = tx
+      .insert(learningEvents)
+      .values({
+        taskId: active.taskId,
+        eventDate: format(new Date(), "yyyy-MM-dd"), // 服务器本地日期（README 注明 Asia/Shanghai）
+        durationMin: duration,
+        memo: opts.memo ?? null,
+        source: "timer",
+        createdAt: new Date().toISOString(),
+      })
+      .returning()
+      .all();
+    tx.delete(timers).where(eq(timers.id, 1)).run();
+    return event;
+  });
   return { event };
 }
 

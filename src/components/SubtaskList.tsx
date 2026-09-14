@@ -16,6 +16,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
   async function add() {
     if (busy) return; // Enter 路径绕过按钮 disabled，防重复提交
     if (!title.trim()) return;
+    setError("");
     setBusy(true);
     try {
       const s = (await api(`/api/tasks/${taskId}/subtasks`, {
@@ -24,17 +25,19 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
       })) as Subtask;
       setItems([...items, s]);
       setTitle("");
+    } catch (e) {
+      setError((e as Error).message); // add 失败未插入，不回滚列表，保留输入
     } finally {
       setBusy(false);
     }
   }
 
   async function toggle(s: Subtask) {
+    setError("");
     const prev = items;
     setItems(items.map((i) => (i.id === s.id ? { ...i, done: s.done ? 0 : 1 } : i)));
     try {
       await api(`/api/subtasks/${s.id}`, { method: "PATCH", body: JSON.stringify({ done: !s.done }) });
-      setError("");
       router.refresh();
     } catch (e) {
       setItems(prev); // 回滚
@@ -43,16 +46,21 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
   }
 
   async function saveNotes(s: Subtask, notes: string) {
-    await api(`/api/subtasks/${s.id}`, { method: "PATCH", body: JSON.stringify({ notes }) });
-    router.refresh();
+    setError("");
+    try {
+      await api(`/api/subtasks/${s.id}`, { method: "PATCH", body: JSON.stringify({ notes }) });
+      router.refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
 
   async function remove(s: Subtask) {
+    setError("");
     const prev = items;
     setItems(items.filter((i) => i.id !== s.id));
     try {
       await api(`/api/subtasks/${s.id}`, { method: "DELETE" });
-      setError("");
       router.refresh();
     } catch (e) {
       setItems(prev);
@@ -87,6 +95,7 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
 
   const [moving, setMoving] = useState(false);
   async function move(id: number, direction: "up" | "down") {
+    setError("");
     setMoving(true);
     try {
       const res = await api(`/api/subtasks/${id}/move`, {
@@ -95,6 +104,8 @@ export default function SubtaskList({ taskId, initial }: { taskId: number; initi
       });
       setItems((res as { items: Subtask[] }).items);
       router.refresh();
+    } catch (e) {
+      setError((e as Error).message); // 失败不改 items（服务端为排序权威）
     } finally {
       setMoving(false);
     }

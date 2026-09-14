@@ -94,7 +94,7 @@ export default function TimerCard({ initialTimer }: { initialTimer: ActiveTimer 
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/50 px-4" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/50 px-4" onClick={() => { if (!busy) setOpen(false); }}>
           <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-6 text-gray-800 shadow-lg" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h2 className="text-lg font-bold">停止计时</h2>
             <p className="text-sm text-gray-500">
@@ -117,7 +117,7 @@ export default function TimerCard({ initialTimer }: { initialTimer: ActiveTimer 
                 放弃不计
               </button>
               <div className="flex gap-2">
-                <button onClick={() => setOpen(false)} className="rounded-[10px] px-4 py-2 text-sm text-gray-600 hover:bg-orange-100">继续计时</button>
+                <button onClick={() => setOpen(false)} disabled={busy} className="rounded-[10px] px-4 py-2 text-sm text-gray-600 hover:bg-orange-100 disabled:opacity-50">继续计时</button>
                 <button
                   onClick={stop}
                   disabled={busy || (over8h && !duration)}

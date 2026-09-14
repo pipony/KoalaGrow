@@ -32,6 +32,7 @@ export default function QuestionList({
       router.refresh();
     } catch (e) {
       setError((e as Error).message);
+      throw e; // 交由调用方回滚乐观状态（items/输入/编辑草稿）
     } finally {
       setBusy(false);
     }
@@ -40,25 +41,40 @@ export default function QuestionList({
   async function add() {
     const t = text.trim();
     if (!t || busy) return;
+    const prev = items, prevText = text;
     const next = [...items, t];
     setItems(next); setText("");
-    await saveQuestions(next);
+    try {
+      await saveQuestions(next);
+    } catch {
+      setItems(prev); setText(prevText); // 回滚快照，保留输入
+    }
   }
   async function remove(i: number) {
     if (busy) return;
     setEditing(null); // 删除行会使后续行索引前移，编辑态随之失效，避免 saveEdit 覆盖错行
+    const prev = items;
     const next = items.filter((_, idx) => idx !== i);
     setItems(next);
-    await saveQuestions(next);
+    try {
+      await saveQuestions(next);
+    } catch {
+      setItems(prev); // 回滚快照
+    }
   }
   async function saveEdit() {
     if (!editing || busy) return;
     const t = editing.draft.trim();
     if (!t) return;
+    const prev = items, prevEditing = editing;
     const next = items.map((q, idx) => (idx === editing.index ? t : q));
     setItems(next);
     setEditing(null);
-    await saveQuestions(next);
+    try {
+      await saveQuestions(next);
+    } catch {
+      setItems(prev); setEditing(prevEditing); // 回滚快照，恢复编辑草稿
+    }
   }
 
   return (

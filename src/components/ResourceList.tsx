@@ -15,21 +15,26 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
 
   async function add() {
     if (!title.trim() || !url.trim()) return;
-    const r = (await api(`/api/tasks/${taskId}/resources`, {
-      method: "POST",
-      body: JSON.stringify({ title: title.trim(), url: url.trim() }),
-    })) as Resource;
-    setItems([...items, r]);
-    setTitle(""); setUrl("");
-    router.refresh();
+    setError("");
+    try {
+      const r = (await api(`/api/tasks/${taskId}/resources`, {
+        method: "POST",
+        body: JSON.stringify({ title: title.trim(), url: url.trim() }),
+      })) as Resource;
+      setItems([...items, r]);
+      setTitle(""); setUrl("");
+      router.refresh();
+    } catch (e) {
+      setError((e as Error).message); // add 失败未插入，不回滚列表，保留输入
+    }
   }
 
   async function remove(r: Resource) {
+    setError("");
     const prev = items;
     setItems(items.filter((i) => i.id !== r.id));
     try {
       await api(`/api/resources/${r.id}`, { method: "DELETE" });
-      setError("");
       router.refresh();
     } catch (e) {
       setItems(prev); // 回滚
@@ -39,17 +44,24 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
 
   async function saveEdit() {
     if (!editing) return;
-    const r = (await api(`/api/resources/${editing.id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ title: editing.title, url: editing.url, note: editing.note }),
-    })) as Resource;
-    setItems(items.map((i) => (i.id === r.id ? r : i)));
-    setEditing(null);
-    router.refresh();
+    setError("");
+    try {
+      const r = (await api(`/api/resources/${editing.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ title: editing.title, url: editing.url, note: editing.note }),
+      })) as Resource;
+      setItems(items.map((i) => (i.id === r.id ? r : i)));
+      setEditing(null);
+      router.refresh();
+    } catch (e) {
+      // 失败保留 editing 态（草稿不丢），items 不动
+      setError((e as Error).message);
+    }
   }
 
   const [moving, setMoving] = useState(false);
   async function move(id: number, direction: "up" | "down") {
+    setError("");
     setMoving(true);
     try {
       const res = await api(`/api/resources/${id}/move`, {
@@ -58,6 +70,8 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
       });
       setItems((res as { items: Resource[] }).items);
       router.refresh();
+    } catch (e) {
+      setError((e as Error).message); // 失败不改 items（无乐观更新，服务端为排序权威）
     } finally {
       setMoving(false);
     }

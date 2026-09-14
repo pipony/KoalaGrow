@@ -74,8 +74,11 @@ export function moveSubtask(db: Db, id: number, direction: "up" | "down"): Subta
   const swapIdx = direction === "up" ? idx - 1 : idx + 1;
   if (swapIdx < 0 || swapIdx >= all.length) return all;
   const a = all[idx], b = all[swapIdx];
-  db.update(subtasks).set({ sortOrder: b.sortOrder }).where(eq(subtasks.id, a.id)).run();
-  db.update(subtasks).set({ sortOrder: a.sortOrder }).where(eq(subtasks.id, b.id)).run();
+  // 事务：两次 UPDATE 原子交换，避免中途失败导致 sortOrder 冲突/错位
+  db.transaction((tx) => {
+    tx.update(subtasks).set({ sortOrder: b.sortOrder }).where(eq(subtasks.id, a.id)).run();
+    tx.update(subtasks).set({ sortOrder: a.sortOrder }).where(eq(subtasks.id, b.id)).run();
+  });
   return db
     .select().from(subtasks)
     .where(eq(subtasks.taskId, row.taskId))

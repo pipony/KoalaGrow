@@ -60,8 +60,11 @@ export function moveResource(db: Db, id: number, direction: "up" | "down"): Reso
   const swapIdx = direction === "up" ? idx - 1 : idx + 1;
   if (swapIdx < 0 || swapIdx >= all.length) return all;
   const a = all[idx], b = all[swapIdx];
-  db.update(resources).set({ sortOrder: b.sortOrder }).where(eq(resources.id, a.id)).run();
-  db.update(resources).set({ sortOrder: a.sortOrder }).where(eq(resources.id, b.id)).run();
+  // 事务：两次 UPDATE 原子交换，避免中途失败导致 sortOrder 冲突/错位
+  db.transaction((tx) => {
+    tx.update(resources).set({ sortOrder: b.sortOrder }).where(eq(resources.id, a.id)).run();
+    tx.update(resources).set({ sortOrder: a.sortOrder }).where(eq(resources.id, b.id)).run();
+  });
   return db
     .select().from(resources)
     .where(eq(resources.taskId, row.taskId))

@@ -29,6 +29,7 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
   async function add() {
     if (busy) return; // Enter 路径绕过按钮 disabled，防重复提交
     if (!memo.trim() && !minutes) return; // 至少有时长或 memo
+    setError("");
     setBusy(true);
     try {
       const e = (await api(`/api/tasks/${taskId}/events`, {
@@ -42,17 +43,19 @@ export default function EventTimeline({ taskId, initial }: { taskId: number; ini
       setEvents([e, ...events]);
       setMinutes(""); setMemo("");
       router.refresh();
+    } catch (e) {
+      setError((e as Error).message); // add 失败未插入，不回滚列表，保留输入
     } finally {
       setBusy(false);
     }
   }
 
   async function remove(e: LearningEvent) {
+    setError("");
     const prev = events;
     setEvents(events.filter((i) => i.id !== e.id));
     try {
       await api(`/api/events/${e.id}`, { method: "DELETE" });
-      setError("");
       router.refresh();
     } catch (e2) {
       setEvents(prev); // 回滚
