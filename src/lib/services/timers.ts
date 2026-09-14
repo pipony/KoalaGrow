@@ -30,9 +30,11 @@ export function stopTimer(
 ): { event: LearningEvent } {
   const active = getActiveTimer(db);
   if (!active) throw new NotFoundError("没有进行中的计时");
-  const elapsedMin = Math.max(1, Math.round((Date.now() - new Date(active.startedAt).getTime()) / 60_000));
+  const elapsedMinRaw = (Date.now() - new Date(active.startedAt).getTime()) / 60_000;
+  const elapsedMin = Math.max(1, Math.round(elapsedMinRaw));
   const duration = opts.durationMin ?? elapsedMin;
-  if (opts.durationMin == null && elapsedMin > 480) {
+  // 安全阀按真实 elapsed 判定：四舍五入后 480.05min 会变 480 绕过阈值（>480 即拦，时长显示仍取整）
+  if (opts.durationMin == null && elapsedMinRaw > 480) {
     throw new ConflictError("计时超过 8 小时，请填写实际时长后停止");
   }
   // 事务：insert 学习事件 + 删除计时行原子生效，避免中途失败出现"已记事件但计时仍在"

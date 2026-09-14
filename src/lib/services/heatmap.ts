@@ -2,13 +2,11 @@ import { and, gte, sql } from "drizzle-orm";
 import { format } from "date-fns";
 import type { Db } from "@/db";
 import { learningEvents } from "@/db/schema";
+import type { DayActivity } from "@/lib/heatmap-levels";
 
-export type DayActivity = {
-  date: string;
-  minutes: number;
-  eventCount: number;
-  memoCount: number;
-};
+// 纯逻辑已迁 @/lib/heatmap-levels（client 组件可直引、不拖入 drizzle）；此处 re-export 保既有导入方不破
+export { activityLevel } from "@/lib/heatmap-levels";
+export type { DayActivity } from "@/lib/heatmap-levels";
 
 /** [endDate - weeks*7 + 1, endDate] 每天的学习聚合，缺数补零（连续日历） */
 export function heatmapDays(db: Db, endDate: string, weeks = 52): DayActivity[] {
@@ -42,13 +40,4 @@ export function heatmapDays(db: Db, endDate: string, weeks = 52): DayActivity[] 
     });
   }
   return days;
-}
-
-/** 0/1–15/16–30/31–60/61+ 分钟五档；纯 memo（0 分钟有事件）日=1 档 */
-export function activityLevel(day: DayActivity): 0 | 1 | 2 | 3 | 4 {
-  if (day.eventCount === 0) return 0;
-  if (day.minutes <= 15) return 1;
-  if (day.minutes <= 30) return 2;
-  if (day.minutes <= 60) return 3;
-  return 4;
 }

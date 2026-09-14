@@ -22,7 +22,7 @@ export default function CopyQuestionButton({ title, questions }: { title: string
           : "border-orange-200 text-gray-500 hover:border-orange-300 hover:text-orange-700"
       }`}
     >
-      {state === "done" ? "已复制 ✓" : state === "failed" ? "复制失败" : "复制"}
+      <span aria-live="polite">{state === "done" ? "已复制 ✓" : state === "failed" ? "复制失败" : "复制"}</span>
     </button>
   );
 }

@@ -1,6 +1,10 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import { tasks, subtasks, learningEvents } from "@/db/schema";
+import { escapeLike } from "@/lib/like";
+
+// 转义逻辑已迁 @/lib/like（tasks.ts 等 service 共用）；此处 re-export 保既有导入方不破
+export { escapeLike } from "@/lib/like";
 
 export type SearchHit = {
   kind: "task" | "subtask" | "memo";
@@ -11,11 +15,6 @@ export type SearchHit = {
   eventDate?: string;
   snippet: string;
 };
-
-/** LIKE 元字符转义（配合 ESCAPE '\' 子句，顺手关掉阶段1 deferred 的通配符问题） */
-export function escapeLike(q: string): string {
-  return q.replace(/[\\%_]/g, (m) => `\\${m}`);
-}
 
 function snippet(text: string, q: string, radius = 30): string {
   const i = text.indexOf(q);

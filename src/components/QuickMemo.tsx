@@ -52,7 +52,7 @@ export default function QuickMemo({ tasks }: { tasks: { id: number; title: strin
           {busy ? "…" : "记录"}
         </button>
       </form>
-      {msg && <p className={`mt-2 text-xs ${msg.ok ? "text-green-600" : "text-red-600"}`}>{msg.text}</p>}
+      {msg && <p aria-live="polite" className={`mt-2 text-xs ${msg.ok ? "text-green-600" : "text-red-600"}`}>{msg.text}</p>}
     </section>
   );
 }

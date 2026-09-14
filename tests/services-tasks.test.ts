@@ -80,6 +80,14 @@ describe("listTasks", () => {
     expect(listTasks(db, { status: "in_progress" }).map((t) => t.title)).toEqual(["b"]);
     expect(listTasks(db, { tag: "db" }).map((t) => t.title)).toEqual(["a"]);
   });
+
+  it("tag 含 LIKE 元字符时精确匹配（escapeLike 统一）", () => {
+    const a = createTask(db, { title: "a", tags: ["100%"] });
+    createTask(db, { title: "b", tags: ["100x"] });
+    const list = listTasks(db, { tag: "100%" });
+    expect(list.map((t) => t.title)).toEqual(["a"]); // 修复前 % 作通配符会同时命中 b
+    expect(list[0].id).toBe(a.id);
+  });
 });
 
 describe("getTaskDetail / deleteTask", () => {

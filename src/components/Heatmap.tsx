@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { activityLevel, type DayActivity } from "@/lib/services/heatmap";
+import { activityLevel, type DayActivity } from "@/lib/heatmap-levels";
 
 // 温暖橙主题五档色板：0 档为空态浅灰底，1-4 档橙色渐深
 // 已过 dataviz 校验（相邻档 ΔE≥12 CVD/15.5 常规、亮度单调），勿随意改值

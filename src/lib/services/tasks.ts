@@ -11,6 +11,7 @@ import {
   type LearningEvent,
 } from "@/db/schema";
 import { NotFoundError, ConflictError } from "@/lib/errors";
+import { escapeLike } from "@/lib/like";
 
 export type TaskWithStats = Task & {
   days: number;
@@ -25,7 +26,8 @@ export function listTasks(
   const conds = [];
   if (filters.status) conds.push(eq(tasks.status, filters.status));
   if (filters.category) conds.push(eq(tasks.category, filters.category));
-  if (filters.tag) conds.push(sql`${tasks.tags} LIKE ${'%"' + filters.tag + '"%'}`);
+  // tag 走 LIKE 匹配 JSON 数组文本，须 escapeLike 转义 %/_/\ 元字符（与 search.ts 统一）
+  if (filters.tag) conds.push(sql`${tasks.tags} LIKE ${'%"' + escapeLike(filters.tag) + '"%'} ESCAPE '\\'`);
 
   const rows = db
     .select()
