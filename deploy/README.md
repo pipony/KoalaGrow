@@ -64,16 +64,18 @@ cat deploy/.env.production   # 自检：三行齐全
 ./deploy/deploy.sh
 ```
 
-幂等，重复执行安全。五步：
+幂等，重复执行安全。六步：
 
 1. 本地校验 `deploy/.env.production` 存在；
-2. `rsync --delete` 同步源码（`src/ public/ drizzle/ scripts/ deploy/` 及配置）
-   到 `/opt/koalagrow` —— 排除项（`data/`、`.env*`、`node_modules/`、`.next/`）
-   同时受删除保护，**不会清掉服务器数据**；
-3. `scp` 生产环境变量为远端 `/opt/koalagrow/.env`；
-4. 远端 `npm install && npm run build`，`TZ=Asia/Shanghai` 下 pm2 在 **3200** 端口
+2. **本机构建** `npm run build`（构建只发生在开发机上）；
+3. `rsync --delete` 同步产物与运行所需文件（`.next/ src/ public/ drizzle/
+   scripts/ deploy/` 及配置）到 `/opt/koalagrow` —— 排除项（`data/`、`.env`、
+   `node_modules/`、`.next/dev`、`.next/cache`）同时受删除保护，**不会清掉服务器数据**；
+4. `scp` 生产环境变量为远端 `/opt/koalagrow/.env`；
+5. 远端**只装生产依赖** `npm install --omit=dev`（含 better-sqlite3 的 Linux
+   原生编译，已实测不伤共存应用），`TZ=Asia/Shanghai` 下 pm2 在 **3200** 端口
    `restart --update-env`（首次则 `start`），并 `pm2 save`；
-5. 安装 nginx 站点（`sites-available/koalagrow` + 软链），`nginx -t` 通过才
+6. 安装 nginx 站点（`sites-available/koalagrow` + 软链），`nginx -t` 通过才
    `reload`；最后挂每日 03:17 备份 cron。
 
 数据库建表/迁移在应用启动时由 drizzle 自动执行（`drizzle/` 随 rsync 同步），
@@ -112,6 +114,10 @@ plist 内 `ProgramArguments` 指向主检出 `/Users/huangxindi/ai/KoalaGrow/scr
 
 ## 5. 注意事项
 
+- **服务器上绝不跑 `next build`（或任何重型编译）**：本机 2核1.6G ECS 与
+  betterwe 等应用共存，on-server 构建的内存/CPU 风暴曾两次把整机压入 swap
+  死亡螺旋（2026-09-14，V8 堆帽与熔断护栏均拦不住）。构建永远在开发机完成，
+  服务器只做 `npm install --omit=dev` + 启动——与 betterwe 的部署模式一致。
 - **绝不手改** `/etc/nginx/sites-enabled/`、`sites-available/` 下其他应用的配置；
   本项目只写 `koalagrow` 自己的站点文件，且 `nginx -t` 不过就不 reload。
 - 服务器多应用共存约定：**独立端口**（koalagrow=3200）、**独立 pm2 名**
