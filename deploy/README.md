@@ -114,6 +114,11 @@ plist 内 `ProgramArguments` 指向主检出 `/Users/huangxindi/ai/KoalaGrow/scr
 
 ## 5. 注意事项
 
+- **koalagrow 运行时用独立 Node 22**（`/opt/node-v22`，deploy.sh 自动安装）：
+  better-sqlite3 v13 预编译二进制在 Node 20 上 `new Database()` 段错误（上游
+  [WiseLibs/better-sqlite3#1514](https://github.com/WiseLibs/better-sqlite3/issues/1514)，
+  需 Node ≥22.14）。**系统 Node 绝不升级**（共存零接触红线），仅 koalagrow 的
+  pm2 条目用 `--interpreter /opt/node-v22/bin/node` 启动，其他应用不受影响。
 - **服务器上绝不跑 `next build`（或任何重型编译）**：本机 2核1.6G ECS 与
   betterwe 等应用共存，on-server 构建的内存/CPU 风暴曾两次把整机压入 swap
   死亡螺旋（2026-09-14，V8 堆帽与熔断护栏均拦不住）。构建永远在开发机完成，

@@ -39,21 +39,27 @@ rsync -az --delete \
 echo "==> [4/6] 生产环境变量..."
 scp -o ConnectTimeout=90 deploy/.env.production "${REMOTE}:${REMOTE_ROOT}/.env"
 
-echo "==> [5/6] 远端装生产依赖（含 better-sqlite3 的 Linux 原生编译）+ pm2 重启..."
+echo "==> [5/6] 远端装生产依赖 + pm2 重启（koalagrow 专用 Node22）..."
 ssh $SSH_OPTS "$REMOTE" bash -s <<EOF
 set -euo pipefail
 cd ${REMOTE_ROOT}
+# koalagrow 运行时用独立 Node 22（/opt/node-v22，纯新增文件）：
+# better-sqlite3 v13 预编译二进制在 Node 20 上 new Database() 段错误（上游 #1514，
+# 需 Node>=22.14），但绝不升级系统 Node（共存服务器零接触红线）——仅本应用换解释器。
+if [ ! -x /opt/node-v22/bin/node ]; then
+  cd /opt && curl -fsSL -o node22.tar.xz https://npmmirror.com/mirrors/node/v22.14.0/node-v22.14.0-linux-x64.tar.xz \\
+    && tar -xJf node22.tar.xz && mv node-v22.14.0-linux-x64 node-v22 && rm node22.tar.xz
+  cd ${REMOTE_ROOT}
+fi
+NODE22=/opt/node-v22/bin/node
 # .next 在 Mac 构建，内嵌的构建机绝对路径改写为服务器路径（next start 读 required-server-files）
 sed -i "s|${LOCAL_ROOT}|${REMOTE_ROOT}|g" .next/required-server-files.json .next/required-server-files.js 2>/dev/null || true
 # 阿里云服务器直连 nodejs.org 会超时——node-gyp 编译 better-sqlite3 需要的 Node 头文件走 npmmirror 镜像
 export npm_config_disturl=https://npmmirror.com/mirrors/node/
 npm install --omit=dev
-# 时区口径与端口固化进 pm2 环境
-if pm2 describe ${APP} >/dev/null 2>&1; then
-  TZ=Asia/Shanghai pm2 restart ${APP} --update-env
-else
-  TZ=Asia/Shanghai pm2 start node_modules/next/dist/bin/next --name ${APP} -- start -p ${PORT}
-fi
+# 重建 pm2 条目以切换解释器（restart --update-env 不会换 interpreter）
+pm2 delete ${APP} >/dev/null 2>&1 || true
+TZ=Asia/Shanghai pm2 start node_modules/next/dist/bin/next --name ${APP} --interpreter \${NODE22} -- start -p ${PORT}
 pm2 save
 EOF
 
