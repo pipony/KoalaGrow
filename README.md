@@ -33,6 +33,16 @@ npm run build    # 生产构建
 SQLite 存于 `data/koala.db`（WAL 模式），已 git 忽略。schema 变更：
 `npx drizzle-kit generate` 生成迁移，应用启动时自动执行。
 
+## 部署与运维
+
+生产站点：https://<域名>（阿里云 ECS + nginx + pm2）。
+
+- 日常部署：`./deploy/deploy.sh`
+- 备份：服务器每日 03:17 自动备份（保 7 天，`/var/backups/koalagrow/`）；本机 launchd 每日 03:40 拉取（保 30 天，`~/Backups/KoalaGrow`）
+- 手机安装：浏览器菜单选"添加到主屏幕"，以 PWA 全屏使用
+
+一次性设置、备份恢复、证书与注意事项的完整 runbook 见 `deploy/README.md`。
+
 ## 功能（阶段 1 MVP）
 
 - 单用户密码登录，全局拦截
@@ -53,4 +63,4 @@ SQLite 存于 `data/koala.db`（WAL 模式），已 git 忽略。schema 变更�
 - 手动排序：子任务与资源可上下移动
 - 学习池筛选：分类与标签 chips，可与状态组合
 
-阶段 3 起：PWA、每日备份与部署。
+全部三阶段已交付。
