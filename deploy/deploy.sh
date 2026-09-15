@@ -21,9 +21,12 @@ npm run build
 echo "==> [3/6] 同步产物与运行所需文件到 ${REMOTE}:${REMOTE_ROOT}..."
 ssh "$REMOTE" "mkdir -p ${REMOTE_ROOT}/data"
 # --delete 清旧文件，但绝不碰远端 data/、.env、node_modules（排除项同时受删除保护）。
+# 排除模式必须锚定（前导 /）：不锚定的 'node_modules' 会连 .next/node_modules 一起排除——
+# 那是 Turbopack 给 serverExternalPackages 原生模块建的软链目录（better-sqlite3-<hash>），
+# 缺了它 next start 全部 DB 页面 500（2026-09-15 实测踩坑）。
 # .next/dev 与 .next/cache 是构建机本地缓存（dev 残留/增量缓存），不传输。
 rsync -az --delete \
-  --exclude='node_modules' --exclude='data' --exclude='.env' \
+  --exclude='/node_modules' --exclude='/data' --exclude='/.env' \
   --exclude='.next/dev' --exclude='.next/cache' \
   ./.next ./src ./public ./drizzle ./scripts ./package.json ./package-lock.json \
   ./next.config.ts ./tsconfig.json ./deploy \
