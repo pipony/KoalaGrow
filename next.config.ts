@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["better-sqlite3"],
-  // 生产服务器仅 2 核 1.6G 内存：静态生成 worker 从默认 4 个压到 1 个，
-  // 防止 next build 多进程叠加把共存服务器压入 swap 死亡螺旋
+  // 构建已只在开发机发生（deploy.sh 本地构建 + rsync 产物），此选项留作兜底：
+  // 若有人在 2核1.6G 生产服务器上跑 next build，静态生成 worker 从默认 4 个压到 1 个
   experimental: {
     cpus: 1,
   },

@@ -97,10 +97,13 @@ cat deploy/.env.production   # 自检：三行齐全
 | 重启（服务器） | `pm2 restart koalagrow` |
 | 状态（服务器） | `pm2 status` |
 | 手动备份（服务器） | `/opt/koalagrow/scripts/server-backup.sh` → `/var/backups/koalagrow/`（cron 每日 03:17，留 7 天） |
-| 恢复数据库（服务器） | `pm2 stop koalagrow` → `gunzip -c /var/backups/koalagrow/koala-YYYY-MM-DD.db.gz > /opt/koalagrow/data/koala.db` → `pm2 start koalagrow` |
+| 恢复数据库（服务器） | `pm2 stop koalagrow` → `gunzip -c /var/backups/koalagrow/koala-YYYY-MM-DD.db.gz > /opt/koalagrow/data/koala.db` → `rm -f /opt/koalagrow/data/koala.db-wal /opt/koalagrow/data/koala.db-shm`（旧库残留 WAL 会污染恢复库，必做） → `pm2 start koalagrow` |
 | 证书续期检查（服务器） | `certbot renew --dry-run` |
 | 本机拉取备份 | `scripts/pull-backups.sh`（rsync 到 `~/Backups/KoalaGrow`，留 30 天） |
 | 本机每日自动拉取 | launchd，见下 |
+
+> ⚠️ Mac 长时间休眠/合盖或连续未开机超过 7 天会漏拉备份窗口（服务器只保 7 天），
+> 开机后手动跑一次 `scripts/pull-backups.sh` 补齐。
 
 launchd 自动拉取（本机，一次性安装；每天 03:40，晚于服务器 03:17 备份）：
 

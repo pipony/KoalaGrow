@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   title: "KoalaGrow",
   description: "个人学习记录",
   manifest: "/manifest.webmanifest",
+  // iOS 加主屏不读 manifest，只认 apple-touch-icon
+  icons: {
+    icon: "/icons/icon-32.png",
+    apple: "/icons/icon-180.png",
+  },
 };
 
 // PWA 主题色（Next 16 viewport 约定）

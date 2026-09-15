@@ -18,10 +18,10 @@ echo "==> [1/6] 校验本地前置..."
 test -f deploy/.env.production || { echo "缺少 deploy/.env.production（见 README）"; exit 1; }
 
 echo "==> [2/6] 本地构建（Mac 完成，服务器零编译负载）..."
-# --webpack：首次部署用 webpack 产物全绿验收（2026-09-15）。当时 turbopack 产物叠加
-# better-sqlite3 段错误表现为 render worker 死循环；Node22 修复后 turbopack 未回归验证，
-# 保守起见维持已验证的 webpack 引擎
-npx next build --webpack
+# npm run build = package.json 的 "next build --webpack"（单一事实源，与 Ruling 12 对齐）：
+# 首次部署用 webpack 产物全绿验收（2026-09-15）。当时 turbopack 产物叠加 better-sqlite3
+# 段错误表现为 render worker 死循环；Node22 修复后 turbopack 未回归验证，保守起见维持 webpack
+npm run build
 
 echo "==> [3/6] 同步产物与运行所需文件到 ${REMOTE}:${REMOTE_ROOT}..."
 ssh $SSH_OPTS "$REMOTE" "mkdir -p ${REMOTE_ROOT}/data"
@@ -30,8 +30,11 @@ ssh $SSH_OPTS "$REMOTE" "mkdir -p ${REMOTE_ROOT}/data"
 # 那是 Turbopack 给 serverExternalPackages 原生模块建的软链目录（better-sqlite3-<hash>），
 # 缺了它 next start 全部 DB 页面 500（2026-09-15 实测踩坑）。
 # .next/dev 与 .next/cache 是构建机本地缓存（dev 残留/增量缓存），不传输。
+# deploy/.env.production 也不随 deploy/ 目录上送：secrets 只经 step 4 单独 scp
+# 落远端 /opt/koalagrow/.env 一份，服务器上不存第二份。
 rsync -az --delete \
   --exclude='/node_modules' --exclude='/data' --exclude='/.env' \
+  --exclude='/deploy/.env.production' \
   --exclude='.next/dev' --exclude='.next/cache' \
   ./.next ./src ./public ./drizzle ./scripts ./package.json ./package-lock.json \
   ./next.config.ts ./tsconfig.json ./deploy \
