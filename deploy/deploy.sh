@@ -11,6 +11,8 @@ REMOTE_ROOT="/opt/koalagrow"
 PORT=3200
 APP="koalagrow"
 LOCAL_ROOT="$(pwd)"
+# 该服务器 sshd 偶发 banner 迟钝（构建高峰/半开连接堆积时更甚），所有 ssh 统一加超时与保活
+SSH_OPTS="-o ConnectTimeout=90 -o ServerAliveInterval=15 -o ServerAliveCountMax=6"
 
 echo "==> [1/6] 校验本地前置..."
 test -f deploy/.env.production || { echo "缺少 deploy/.env.production（见 README）"; exit 1; }
@@ -21,7 +23,7 @@ echo "==> [2/6] 本地构建（Mac 完成，服务器零编译负载）..."
 npx next build --webpack
 
 echo "==> [3/6] 同步产物与运行所需文件到 ${REMOTE}:${REMOTE_ROOT}..."
-ssh "$REMOTE" "mkdir -p ${REMOTE_ROOT}/data"
+ssh $SSH_OPTS "$REMOTE" "mkdir -p ${REMOTE_ROOT}/data"
 # --delete 清旧文件，但绝不碰远端 data/、.env、node_modules（排除项同时受删除保护）。
 # 排除模式必须锚定（前导 /）：不锚定的 'node_modules' 会连 .next/node_modules 一起排除——
 # 那是 Turbopack 给 serverExternalPackages 原生模块建的软链目录（better-sqlite3-<hash>），
@@ -35,10 +37,10 @@ rsync -az --delete \
   "${REMOTE}:${REMOTE_ROOT}/"
 
 echo "==> [4/6] 生产环境变量..."
-scp deploy/.env.production "${REMOTE}:${REMOTE_ROOT}/.env"
+scp -o ConnectTimeout=90 deploy/.env.production "${REMOTE}:${REMOTE_ROOT}/.env"
 
 echo "==> [5/6] 远端装生产依赖（含 better-sqlite3 的 Linux 原生编译）+ pm2 重启..."
-ssh "$REMOTE" bash -s <<EOF
+ssh $SSH_OPTS "$REMOTE" bash -s <<EOF
 set -euo pipefail
 cd ${REMOTE_ROOT}
 # .next 在 Mac 构建，内嵌的构建机绝对路径改写为服务器路径（next start 读 required-server-files）
@@ -56,7 +58,7 @@ pm2 save
 EOF
 
 echo "==> [6/6] nginx 站点 + 备份 cron（不动其他应用配置）..."
-ssh "$REMOTE" bash -s <<EOF
+ssh $SSH_OPTS "$REMOTE" bash -s <<EOF
 set -euo pipefail
 cp ${REMOTE_ROOT}/deploy/nginx.conf /etc/nginx/sites-available/koalagrow
 ln -sf /etc/nginx/sites-available/koalagrow /etc/nginx/sites-enabled/koalagrow
