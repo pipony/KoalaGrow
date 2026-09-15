@@ -16,7 +16,9 @@ echo "==> [1/6] 校验本地前置..."
 test -f deploy/.env.production || { echo "缺少 deploy/.env.production（见 README）"; exit 1; }
 
 echo "==> [2/6] 本地构建（Mac 完成，服务器零编译负载）..."
-npm run build
+# --webpack：Turbopack 构建产物在服务器（Ubuntu/glibc/Node20）上渲染含原生模块的页面时
+# render worker 陷入 close() 死循环并杀连接（2026-09-15 strace 实证），webpack 产物无此问题
+npx next build --webpack
 
 echo "==> [3/6] 同步产物与运行所需文件到 ${REMOTE}:${REMOTE_ROOT}..."
 ssh "$REMOTE" "mkdir -p ${REMOTE_ROOT}/data"
