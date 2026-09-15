@@ -135,3 +135,18 @@ plist 内 `ProgramArguments` 指向主检出 `/Users/huangxindi/ai/KoalaGrow/scr
   恢复/迁移只动 `data/koala.db` 这一个文件。
 - 改端口/域名需同步三处：`deploy/deploy.sh` 的 `PORT`、`deploy/nginx.conf`
   的 `proxy_pass` 与 `server_name`、DNS 记录。
+
+## 6. 部署日志
+
+- **2026-09-15 首次部署成功**（v0.1.0）。域名 <域名>；
+  验收全绿：307→/login、密码登录 200、五页面+API 200、manifest/sw.js/
+  图标 200、pm2 四应用共存 online、koala.db 自动建表、服务器备份 03:17
+  cron + 本机 launchd 03:40 均实测通过。
+- 踩坑记录（详见 git log 与 SDD 台账）：
+  1. **on-server 构建两次压瘫整机**（turbopack 内存/CPU 风暴，2026-09-14，
+     两次控制台强制重启）→ 改本地构建+传产物（betterwe 模式），服务器零编译；
+  2. rsync 不锚定的 `--exclude='node_modules'` 误排除 `.next/node_modules`
+     软链目录 → 锚定为 `'/node_modules'`；
+  3. better-sqlite3 v13 预编译二进制在 Node 20 上段错误（上游 #1514）→
+     koalagrow 专用 `/opt/node-v22` 解释器，系统 Node 不动；
+  4. 服务器 sshd 偶发 banner 迟钝 → deploy.sh 全部 ssh 加 ConnectTimeout。

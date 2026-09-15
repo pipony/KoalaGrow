@@ -18,8 +18,9 @@ echo "==> [1/6] 校验本地前置..."
 test -f deploy/.env.production || { echo "缺少 deploy/.env.production（见 README）"; exit 1; }
 
 echo "==> [2/6] 本地构建（Mac 完成，服务器零编译负载）..."
-# --webpack：Turbopack 构建产物在服务器（Ubuntu/glibc/Node20）上渲染含原生模块的页面时
-# render worker 陷入 close() 死循环并杀连接（2026-09-15 strace 实证），webpack 产物无此问题
+# --webpack：首次部署用 webpack 产物全绿验收（2026-09-15）。当时 turbopack 产物叠加
+# better-sqlite3 段错误表现为 render worker 死循环；Node22 修复后 turbopack 未回归验证，
+# 保守起见维持已验证的 webpack 引擎
 npx next build --webpack
 
 echo "==> [3/6] 同步产物与运行所需文件到 ${REMOTE}:${REMOTE_ROOT}..."
