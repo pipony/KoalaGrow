@@ -35,7 +35,7 @@ SQLite 存于 `data/koala.db`（WAL 模式），已 git 忽略。schema 变更�
 
 ## 部署与运维
 
-生产站点：https://<域名>（阿里云 ECS + nginx + pm2）。
+部署形态：阿里云 ECS + nginx + pm2（站点地址等私有信息放本机 `deploy/remote.conf`，不入库）。
 
 - 日常部署：`./deploy/deploy.sh`
 - 备份：服务器每日 03:17 自动备份（保 7 天，`/var/backups/koalagrow/`）；本机 launchd 每日 03:40 拉取（保 30 天，`~/Backups/KoalaGrow`）

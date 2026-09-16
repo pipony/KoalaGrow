@@ -6,7 +6,6 @@
 # 前置：完成 deploy/README.md 的一次性设置（DNS/certbot/.env.production）。
 set -euo pipefail
 
-REMOTE="root@<服务器IP>"
 REMOTE_ROOT="/opt/koalagrow"
 PORT=3200
 APP="koalagrow"
@@ -16,6 +15,12 @@ SSH_OPTS="-o ConnectTimeout=90 -o ServerAliveInterval=15 -o ServerAliveCountMax=
 
 echo "==> [1/6] 校验本地前置..."
 test -f deploy/.env.production || { echo "缺少 deploy/.env.production（见 README）"; exit 1; }
+# 服务器地址/域名属私有信息，放 gitignored 的 remote.conf（REMOTE=... DOMAIN=...，见 README）
+test -f deploy/remote.conf || { echo "缺少 deploy/remote.conf（REMOTE=root@<服务器IP>; DOMAIN=<域名>，见 README）"; exit 1; }
+. ./deploy/remote.conf
+test -n "${REMOTE:-}" && test -n "${DOMAIN:-}" || { echo "deploy/remote.conf 缺 REMOTE/DOMAIN"; exit 1; }
+# nginx.conf 由模板渲染到本地（gitignored），rsync 上送后远端 step 6 直接 cp
+sed "s/__DOMAIN__/${DOMAIN}/g" deploy/nginx.conf.template > deploy/nginx.conf
 
 echo "==> [2/6] 本地构建（Mac 完成，服务器零编译负载）..."
 # npm run build = package.json 的 "next build --webpack"（单一事实源，与 Ruling 12 对齐）：
@@ -82,4 +87,4 @@ CRONLINE='17 3 * * * /opt/koalagrow/scripts/server-backup.sh >> /var/log/koalagr
 ( crontab -l 2>/dev/null | grep -v 'server-backup.sh' || true; echo "\$CRONLINE" ) | crontab -
 EOF
 
-echo "部署完成：https://<域名>/"
+echo "部署完成：https://${DOMAIN}/"

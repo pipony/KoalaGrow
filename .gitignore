@@ -48,3 +48,7 @@ data/
 # production env (deploy); the example template stays committable
 .env.production
 !deploy/.env.production.example
+
+# 部署私有信息（服务器地址/域名），本地各机自建
+/deploy/remote.conf
+/deploy/nginx.conf

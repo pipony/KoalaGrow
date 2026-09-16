@@ -14,6 +14,16 @@
 - DNS 控制台加 **A 记录**：`<域名> → <服务器IP>`。
   生效自检：`dig +short <域名>` 返回该 IP 后再进第 1 节
   （certbot 要校验 DNS 可达）。
+- 本机创建 `deploy/remote.conf`（**gitignored，仓库不放服务器地址/域名**，
+  `deploy.sh` 与 `scripts/pull-backups.sh` 都读它）：
+
+  ```bash
+  cat > deploy/remote.conf <<'EOF'
+  REMOTE=root@<服务器IP>
+  DOMAIN=<域名>
+  EOF
+  ```
+
 - 本机装好 Node 18+ / npm，仓库已 `npm install`。
 
 ## 1. 一次性设置
@@ -42,8 +52,9 @@ certbot certonly --nginx -d <域名>
 
 用 `certonly`：只签证书、**不改任何站点配置**，也不依赖我们的 nginx.conf
 （此时它还没部署上去）。证书落在
-`/etc/letsencrypt/live/<域名>/`，与 `deploy/nginx.conf`
-里的路径一致；自动续期交给 certbot 自带的 systemd timer。
+`/etc/letsencrypt/live/<域名>/`，与 `deploy/nginx.conf.template`
+渲染产物（`deploy/nginx.conf`，由 `deploy.sh` 生成、gitignored）里的路径一致；
+自动续期交给 certbot 自带的 systemd timer。
 
 ### 1c. 生成 deploy/.env.production（本机）
 
@@ -136,8 +147,8 @@ plist 内 `ProgramArguments` 指向主检出 `/Users/huangxindi/ai/KoalaGrow/scr
   转义只认 `scripts/hash-password.mjs` 的输出，手敲必坏。
 - SQLite 数据只活在远端 `/opt/koalagrow/data/`，不在 rsync `--delete` 范围；
   恢复/迁移只动 `data/koala.db` 这一个文件。
-- 改端口/域名需同步三处：`deploy/deploy.sh` 的 `PORT`、`deploy/nginx.conf`
-  的 `proxy_pass` 与 `server_name`、DNS 记录。
+- 改端口/域名需同步三处：`deploy/deploy.sh` 的 `PORT`、`deploy/nginx.conf.template`
+  的 `proxy_pass` 与 `server_name`、`deploy/remote.conf` 的 `DOMAIN`/DNS 记录。
 
 ## 6. 部署日志
 
