@@ -25,3 +25,12 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* 移动端 app 观感：页面不允许横向拖动（clip 不会像 hidden 那样制造滚动容器），
+   PWA 里关掉下拉刷新/橡皮筋，去掉点按灰色高亮 */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}

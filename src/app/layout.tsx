@@ -23,9 +23,10 @@ export const metadata: Metadata = {
   },
 };
 
-// PWA 主题色（Next 16 viewport 约定）
+// PWA 主题色（Next 16 viewport 约定）；viewportFit=cover 让 CSS 能感知刘海/底部安全区
 export const viewport: Viewport = {
   themeColor: "#F97316",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
