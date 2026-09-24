@@ -53,7 +53,7 @@ export default async function MemosPage({
             <ul className="space-y-1.5 border-l-2 border-orange-100 pl-4">
               {items.map((m) => (
                 <li key={m.id} className="flex gap-2 text-sm">
-                  <span className="w-32 shrink-0 truncate text-gray-500">{m.taskTitle}</span>
+                  <span className="w-32 shrink-0 truncate text-gray-500" title={m.taskTitle}>{m.taskTitle}</span>
                   <span className="flex-1 text-gray-800">
                     {m.memo ?? <span className="text-gray-300">（无 memo）</span>}
                   </span>

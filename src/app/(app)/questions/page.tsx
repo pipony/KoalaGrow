@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { getDb } from "@/db";
 import { openQuestions } from "@/lib/services/questions";
 import CopyAllQuestionsButton from "@/components/CopyAllQuestionsButton";
-import CopyQuestionButton from "@/components/CopyQuestionButton";
+import QuestionTaskCard from "@/components/QuestionTaskCard";
 
 export const dynamic = "force-dynamic";
 
@@ -18,22 +17,7 @@ export default function QuestionsPage() {
         <p className="py-16 text-center text-gray-400">没有待解决的&quot;？&quot;，去任务详情页记录卡壳点</p>
       ) : (
         items.map((q) => (
-          <section key={q.taskId} className="space-y-2 rounded-2xl bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <Link href={`/tasks/${q.taskId}`} className="font-semibold text-orange-700 hover:underline">
-                {q.title}
-              </Link>
-              <CopyQuestionButton title={q.title} questions={q.questions} />
-            </div>
-            <ul className="space-y-1.5">
-              {q.questions.split("\n").map((s) => s.trim()).filter(Boolean).map((line, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm">
-                  <span className="text-amber-600">?</span>
-                  <span className="flex-1 text-gray-800">{line}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <QuestionTaskCard key={q.taskId} taskId={q.taskId} title={q.title} raw={q.raw} updatedAt={q.updatedAt} />
         ))
       )}
     </main>

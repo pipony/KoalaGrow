@@ -4,6 +4,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* 全站为浅色设计：夜间系统深色模式下也保持浅色（表单控件/滚动条同此），
+     否则未显式指定颜色的文字继承深色前景变量，白底卡片上几乎不可读 */
+  color-scheme: light;
 }
 
 @theme inline {
@@ -11,13 +14,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
