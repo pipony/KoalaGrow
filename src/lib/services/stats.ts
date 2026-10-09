@@ -33,6 +33,10 @@ export function poolCounts(db: Db): Record<TaskStatus, number> {
 
 export function continueLearning(db: Db, limit = 3): TaskWithStats[] {
   return listTasks(db, { status: "in_progress" })
-    .sort((a, b) => (b.lastEventDate ?? b.updatedAt).localeCompare(a.lastEventDate ?? a.updatedAt))
+    .sort((a, b) => {
+      const byStar = b.starred - a.starred; // 星标置顶（超额也不被挤出 limit）
+      if (byStar !== 0) return byStar;
+      return (b.lastEventDate ?? b.updatedAt).localeCompare(a.lastEventDate ?? a.updatedAt);
+    })
     .slice(0, limit);
 }

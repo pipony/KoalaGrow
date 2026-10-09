@@ -4,12 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { TASK_STATUSES } from "@/lib/validation";
+import { STATUS_META } from "@/lib/status-style";
 import type { Task } from "@/db/schema";
-
-const STATUS_LABEL: Record<string, string> = {
-  inbox: "Inbox", planned: "Planned", in_progress: "In Progress",
-  completed: "Completed", paused: "Paused",
-};
+import StarButton from "./StarButton";
 
 export default function TaskBasicInfo({ task, days }: { task: Task; days: number }) {
   const router = useRouter();
@@ -66,6 +63,8 @@ export default function TaskBasicInfo({ task, days }: { task: Task; days: number
       <div className="flex gap-2">
         <input value={title} onChange={(e) => setTitle(e.target.value)}
           className="flex-1 rounded-[10px] border border-orange-200 px-3 py-2 text-lg font-semibold focus:border-orange-600 focus:outline-none" />
+        <StarButton taskId={task.id} starred={task.starred === 1}
+          className="rounded-[10px] border border-orange-200 px-3 hover:border-amber-300" />
         <button onClick={remove} title="删除任务"
           className="rounded-[10px] border border-orange-200 px-3 text-gray-500 hover:border-red-300 hover:text-red-600">🗑</button>
       </div>
@@ -74,7 +73,7 @@ export default function TaskBasicInfo({ task, days }: { task: Task; days: number
           className="w-32 rounded-[10px] border border-orange-200 px-2 py-1 focus:border-orange-600 focus:outline-none" />
         <select value={status} onChange={(e) => setStatus(e.target.value)}
           className="rounded-[10px] border border-orange-200 px-2 py-1 focus:border-orange-600 focus:outline-none">
-          {TASK_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+          {TASK_STATUSES.map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
         </select>
         <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="标签，逗号分隔"
           className="flex-1 rounded-[10px] border border-orange-200 px-2 py-1 focus:border-orange-600 focus:outline-none" />

@@ -8,7 +8,8 @@ function makeData(overrides: Partial<TaskDetailData["task"]> = {}, withChildren 
   return {
     task: {
       id: 1, title: "MySQL InnoDB", category: "数据库", tags: '["mysql","db"]',
-      status: "in_progress", progress: 70, notes: "## 索引\n- B+树", questions: "为什么 RR 下有 gap lock？",
+      status: "in_progress", progress: 70, starred: 0,
+      notes: "## 索引\n- B+树", questions: "为什么 RR 下有 gap lock？",
       createdAt: NOW, startedAt: NOW, completedAt: null, updatedAt: NOW,
       ...overrides,
     },

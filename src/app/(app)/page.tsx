@@ -64,30 +64,14 @@ export default function HomePage() {
             {continuing.map((t) => (
               <li key={t.id}>
                 <Link href={`/tasks/${t.id}`} className="flex items-center justify-between rounded-[10px] px-3 py-2 hover:bg-orange-50">
-                  <span className="font-medium">{t.title}</span>
+                  <span className="font-medium">
+                    {t.starred === 1 && <span className="mr-1 text-amber-500" title="星标任务">★</span>}
+                    {t.title}
+                  </span>
                   <span className="text-xs text-gray-400">
                     {t.lastEventDate ? `最近 ${t.lastEventDate}` : "还没学过"} · 累计 {t.days} 天
                   </span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <QuickMemo tasks={activeTasks} />
-
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h2 className="mb-3 font-semibold">🗒 今日 Memo</h2>
-        {stats.events.filter((e) => e.memo).length === 0 ? (
-          <p className="text-sm text-gray-400">今天还没有 memo</p>
-        ) : (
-          <ul className="space-y-2">
-            {stats.events.filter((e) => e.memo).map((e) => (
-              <li key={e.id} className="flex gap-2 text-sm">
-                <span className="w-32 shrink-0 truncate text-gray-500" title={e.taskTitle}>{e.taskTitle}</span>
-                <span className="flex-1 text-gray-800">{e.memo}</span>
-                {e.durationMin != null && <span className="text-xs text-gray-400">{e.durationMin}min</span>}
               </li>
             ))}
           </ul>
@@ -114,6 +98,25 @@ export default function HomePage() {
           </>
         )}
       </section>
+
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <h2 className="mb-3 font-semibold">🗒 今日 Memo</h2>
+        {stats.events.filter((e) => e.memo).length === 0 ? (
+          <p className="text-sm text-gray-400">今天还没有 memo</p>
+        ) : (
+          <ul className="space-y-2">
+            {stats.events.filter((e) => e.memo).map((e) => (
+              <li key={e.id} className="flex gap-2 text-sm">
+                <span className="w-32 shrink-0 truncate text-gray-500" title={e.taskTitle}>{e.taskTitle}</span>
+                <span className="flex-1 text-gray-800">{e.memo}</span>
+                {e.durationMin != null && <span className="text-xs text-gray-400">{e.durationMin}min</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <QuickMemo tasks={activeTasks} />
 
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">📚 学习池</h2>

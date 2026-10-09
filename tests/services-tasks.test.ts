@@ -9,6 +9,7 @@ import {
   listTasks,
   getTaskDetail,
   deleteTask,
+  setTaskStarred,
 } from "@/lib/services/tasks";
 import { learningEvents } from "@/db/schema";
 import { NotFoundError, ConflictError } from "@/lib/errors";
@@ -87,6 +88,23 @@ describe("listTasks", () => {
     const list = listTasks(db, { tag: "100%" });
     expect(list.map((t) => t.title)).toEqual(["a"]); // 修复前 % 作通配符会同时命中 b
     expect(list[0].id).toBe(a.id);
+  });
+});
+
+describe("setTaskStarred", () => {
+  it("置位/复位星标，且不推动 updatedAt（不打扰乐观锁）", async () => {
+    const t = createTask(db, { title: "t" });
+    await new Promise((r) => setTimeout(r, 5)); // 隔开毫秒时钟，确保能观测到 updatedAt 变化
+    const s = setTaskStarred(db, t.id, true);
+    expect(s.starred).toBe(1);
+    expect(s.updatedAt).toBe(t.updatedAt); // 星标不触发乐观锁推进
+    const u = setTaskStarred(db, t.id, false);
+    expect(u.starred).toBe(0);
+    expect(u.updatedAt).toBe(t.updatedAt);
+  });
+
+  it("任务不存在抛 NotFoundError", () => {
+    expect(() => setTaskStarred(db, 999, true)).toThrow(NotFoundError);
   });
 });
 

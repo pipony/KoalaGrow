@@ -3,15 +3,11 @@ import { getDb } from "@/db";
 import { listTasks } from "@/lib/services/tasks";
 import { poolCounts } from "@/lib/services/stats";
 import { TASK_STATUSES } from "@/lib/validation";
+import { STATUS_META } from "@/lib/status-style";
 import NewTaskButton from "@/components/NewTaskButton";
 import TaskCard from "@/components/TaskCard";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_LABEL: Record<string, string> = {
-  inbox: "Inbox", planned: "Planned", in_progress: "In Progress",
-  completed: "Completed", paused: "Paused",
-};
 
 export default async function TasksPage({
   searchParams,
@@ -52,8 +48,8 @@ export default async function TasksPage({
         </Link>
         {TASK_STATUSES.map((s) => (
           <Link key={s} href={qs({ status: s })}
-            className={`rounded-full px-3 py-1 text-sm ${active === s ? "bg-orange-500 text-white" : "bg-white text-gray-600 shadow-sm"}`}>
-            {STATUS_LABEL[s]} {counts[s]}
+            className={`rounded-full px-3 py-1 text-sm ${active === s ? `${STATUS_META[s].solid} text-white` : "bg-white text-gray-600 shadow-sm"}`}>
+            {STATUS_META[s].label} {counts[s]}
           </Link>
         ))}
       </div>

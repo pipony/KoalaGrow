@@ -4,14 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/client";
 import { TASK_STATUSES } from "@/lib/validation";
-
-const STATUS_LABEL: Record<string, string> = {
-  inbox: "Inbox",
-  planned: "Planned",
-  in_progress: "In Progress",
-  completed: "Completed",
-  paused: "Paused",
-};
+import { STATUS_META } from "@/lib/status-style";
 
 export default function NewTaskButton() {
   const router = useRouter();
@@ -74,7 +67,7 @@ export default function NewTaskButton() {
                 className="w-1/2 rounded-[10px] border border-orange-200 px-3 py-2 focus:border-orange-600 focus:outline-none" />
               <select value={status} onChange={(e) => setStatus(e.target.value)}
                 className="w-1/2 rounded-[10px] border border-orange-200 px-3 py-2 focus:border-orange-600 focus:outline-none">
-                {TASK_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                {TASK_STATUSES.map((s) => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
               </select>
             </div>
             <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="标签，逗号分隔（可选）"

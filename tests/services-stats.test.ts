@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createDb, type Db } from "@/db";
-import { createTask } from "@/lib/services/tasks";
+import { createTask, setTaskStarred } from "@/lib/services/tasks";
 import { createEvent } from "@/lib/services/events";
 import { todayStats, poolCounts, continueLearning } from "@/lib/services/stats";
 
@@ -47,5 +47,29 @@ describe("continueLearning", () => {
     createEvent(db, b.id, { eventDate: "2026-09-12" });
     const list = continueLearning(db, 2);
     expect(list.map((t) => t.title)).toEqual(["b", "a"]);
+  });
+
+  it("星标任务置顶，其余按最近学习排；取消星标后回到时间序", () => {
+    const a = createTask(db, { title: "a", status: "in_progress" });
+    const b = createTask(db, { title: "b", status: "in_progress" });
+    const c = createTask(db, { title: "c", status: "in_progress" });
+    createEvent(db, a.id, { eventDate: "2026-09-10" });
+    createEvent(db, b.id, { eventDate: "2026-09-12" });
+    createEvent(db, c.id, { eventDate: "2026-09-11" });
+    setTaskStarred(db, a.id, true);
+    expect(continueLearning(db, 3).map((t) => t.title)).toEqual(["a", "b", "c"]);
+    setTaskStarred(db, a.id, false);
+    expect(continueLearning(db, 3).map((t) => t.title)).toEqual(["b", "c", "a"]);
+  });
+
+  it("超额时星标任务不被挤出 limit", () => {
+    const a = createTask(db, { title: "a", status: "in_progress" });
+    const b = createTask(db, { title: "b", status: "in_progress" });
+    const c = createTask(db, { title: "c", status: "in_progress" });
+    createEvent(db, a.id, { eventDate: "2026-09-10" });
+    createEvent(db, b.id, { eventDate: "2026-09-12" });
+    createEvent(db, c.id, { eventDate: "2026-09-11" });
+    setTaskStarred(db, a.id, true);
+    expect(continueLearning(db, 2).map((t) => t.title)).toEqual(["a", "b"]);
   });
 });

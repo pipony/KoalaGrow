@@ -136,3 +136,15 @@ export function deleteTask(db: Db, id: number): void {
   const [row] = db.delete(tasks).where(eq(tasks.id, id)).returning().all();
   if (!row) throw new NotFoundError("任务不存在");
 }
+
+/** 星标开关：不走乐观锁、不推动 updatedAt（避免打断打开中的编辑器草稿/引起池内排序跳动） */
+export function setTaskStarred(db: Db, id: number, starred: boolean): Task {
+  const [row] = db
+    .update(tasks)
+    .set({ starred: starred ? 1 : 0 })
+    .where(eq(tasks.id, id))
+    .returning()
+    .all();
+  if (!row) throw new NotFoundError("任务不存在");
+  return row;
+}

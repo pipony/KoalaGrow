@@ -7,6 +7,7 @@ export const tasks = sqliteTable("tasks", {
   tags: text("tags").notNull().default("[]"), // JSON string[]
   status: text("status").notNull().default("inbox"), // inbox|planned|in_progress|completed|paused
   progress: integer("progress").notNull().default(0), // 0-100
+  starred: integer("starred").notNull().default(0), // 0/1 星标：学习池高亮 + 首页继续学习置顶
   notes: text("notes").notNull().default(""),
   questions: text("questions").notNull().default(""),
   createdAt: text("created_at").notNull(), // ISO 8601
