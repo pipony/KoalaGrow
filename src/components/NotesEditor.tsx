@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Markdown from "react-markdown";
 import { api, ApiError } from "@/lib/client";
 import { splitNotes, joinNotes } from "@/lib/notes";
+import CopyTextButton from "./CopyTextButton";
 
 /** 学习笔记按"段"编辑：发送一段即追加一个格子，格子可再编辑/删除（交互模式同 QuestionList） */
 export default function NotesEditor({
@@ -123,7 +124,13 @@ export default function NotesEditor({
 
   return (
     <section className="space-y-2 rounded-2xl bg-white p-5 shadow-sm">
-      <h2 className="font-semibold">{title}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">{title}</h2>
+        {/* 复制全部：纯内容按空行连接，不含内部分段标记 */}
+        <CopyTextButton text={segments.join("\n\n")} label="复制全部" disabled={segments.length === 0}
+          className="rounded-[10px] bg-orange-500 px-4 py-1.5 text-sm text-white hover:bg-orange-600 disabled:opacity-50"
+          failedClassName="rounded-[10px] bg-red-600 px-4 py-1.5 text-sm text-white disabled:opacity-50" />
+      </div>
       {segments.length === 0 ? (
         <p className="text-sm text-gray-400">{placeholder}</p>
       ) : (
@@ -149,6 +156,8 @@ export default function NotesEditor({
                 <>
                   <div className="prose prose-sm max-w-none text-gray-800"><Markdown>{seg}</Markdown></div>
                   <div className="mt-1 flex justify-end gap-2">
+                    <CopyTextButton text={seg}
+                      className="rounded-[10px] bg-orange-100 px-2.5 py-0.5 text-xs text-orange-700 hover:bg-orange-200" />
                     <button onClick={() => setEditing({ index: i, draft: seg })} disabled={busy}
                       className="rounded-[10px] bg-orange-100 px-2.5 py-0.5 text-xs text-orange-700 hover:bg-orange-200 disabled:opacity-50">编辑</button>
                     <button onClick={() => remove(i)} disabled={busy}
