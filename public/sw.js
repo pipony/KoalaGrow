@@ -1,5 +1,5 @@
 // KoalaGrow 极简 SW：静态资源 cache-first、导航 network-first 兜底缓存、API 永不缓存
-const VERSION = "koalagrow-v1";
+const VERSION = "koalagrow-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
