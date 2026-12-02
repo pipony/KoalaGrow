@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const TASK_STATUSES = ["inbox", "planned", "in_progress", "completed", "paused"] as const;
+export const TASK_STATUSES = ["inbox", "planned", "in_progress", "pending_archiving", "completed", "paused"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 export const createTaskSchema = z.object({

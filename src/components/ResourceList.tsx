@@ -96,8 +96,11 @@ export default function ResourceList({ taskId, initial }: { taskId: number; init
               </div>
             ) : (
               <>
-                <a href={r.url} target="_blank" rel="noreferrer" className="flex-1 truncate text-sm text-orange-700 hover:underline">
-                  {r.title}
+                <a href={r.url} target="_blank" rel="noreferrer"
+                  title={`${r.title}（${r.url}）`}
+                  className="flex-1 truncate text-sm text-orange-700 hover:underline">
+                  {/* 展示带原网址：名称（原url），长链接截断、悬停看全 */}
+                  {r.title}（<span className="text-gray-500">{r.url}</span>）
                 </a>
                 <button
                   onClick={() => move(r.id, "up")}

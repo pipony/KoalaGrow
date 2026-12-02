@@ -10,6 +10,7 @@ import {
   getTaskDetail,
   deleteTask,
   setTaskStarred,
+  sortTasksForPool,
 } from "@/lib/services/tasks";
 import { learningEvents } from "@/db/schema";
 import { NotFoundError, ConflictError } from "@/lib/errors";
@@ -51,6 +52,13 @@ describe("updateTask", () => {
     // 再次 in_progress 不覆盖首次 startedAt
     const t5 = updateTask(db, t4.id, { status: "in_progress", updatedAt: t4.updatedAt });
     expect(t5.startedAt).toBe(t2.startedAt);
+  });
+
+  it("pending_archiving 可设置且不写 completedAt（完成前的归档过渡态）", () => {
+    const t = createTask(db, { title: "t", status: "in_progress" });
+    const u = updateTask(db, t.id, { status: "pending_archiving", updatedAt: t.updatedAt });
+    expect(u.status).toBe("pending_archiving");
+    expect(u.completedAt).toBeNull();
   });
 
   it("任务不存在抛 NotFoundError", () => {
@@ -105,6 +113,44 @@ describe("setTaskStarred", () => {
 
   it("任务不存在抛 NotFoundError", () => {
     expect(() => setTaskStarred(db, 999, true)).toThrow(NotFoundError);
+  });
+});
+
+describe("sortTasksForPool", () => {
+  it("学习池默认排序：In progress → Pending Archiving → Planned → Inbox → Paused → Completed", () => {
+    const mk = (status: string, updatedAt: string) => ({ id: status + updatedAt, status, updatedAt });
+    const sorted = sortTasksForPool([
+      mk("completed", "2026-01-01T00:00:00.000Z"),
+      mk("inbox", "2026-01-01T00:00:00.000Z"),
+      mk("paused", "2026-01-01T00:00:00.000Z"),
+      mk("pending_archiving", "2026-01-01T00:00:00.000Z"),
+      mk("in_progress", "2026-01-01T00:00:00.000Z"),
+      mk("planned", "2026-01-01T00:00:00.000Z"),
+    ]);
+    expect(sorted.map((t) => t.status)).toEqual([
+      "in_progress",
+      "pending_archiving",
+      "planned",
+      "inbox",
+      "paused",
+      "completed",
+    ]);
+  });
+
+  it("同状态内 updatedAt 新在前", () => {
+    const sorted = sortTasksForPool([
+      { status: "in_progress", updatedAt: "2026-01-01T00:00:00.000Z" },
+      { status: "in_progress", updatedAt: "2026-02-01T00:00:00.000Z" },
+    ]);
+    expect(sorted[0].updatedAt).toBe("2026-02-01T00:00:00.000Z");
+  });
+
+  it("未知状态垫底不丢弃，状态跨越时仍保持组序", () => {
+    const sorted = sortTasksForPool([
+      { status: "weird", updatedAt: "2026-03-01T00:00:00.000Z" },
+      { status: "completed", updatedAt: "2026-01-01T00:00:00.000Z" },
+    ]);
+    expect(sorted.map((t) => t.status)).toEqual(["completed", "weird"]);
   });
 });
 

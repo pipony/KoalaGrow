@@ -1,15 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { allQuestionsMarkdown } from "@/lib/questions";
 import type { TaskQuestions } from "@/lib/services/questions";
-
-export function allQuestionsMarkdown(items: TaskQuestions[]): string {
-  const lines = ["# 待解决问题", ""];
-  for (const q of items) {
-    lines.push(`## ${q.title}`, "", q.questions, "");
-  }
-  return lines.join("\n");
-}
 
 export default function CopyAllQuestionsButton({ items }: { items: TaskQuestions[] }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");

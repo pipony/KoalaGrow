@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { splitQuestions, joinQuestions, toggleResolved, RESOLVED_PREFIX } from "@/lib/questions";
+import { splitQuestions, joinQuestions, toggleResolved, allQuestionsMarkdown, RESOLVED_PREFIX } from "@/lib/questions";
 
 describe("splitQuestions", () => {
   it("按行拆分、去空行，保留原文", () => {
@@ -49,5 +49,41 @@ describe("toggleResolved", () => {
 
   it("越界索引原样返回", () => {
     expect(toggleResolved("a\nb", 5)).toBe("a\nb");
+  });
+});
+
+describe("allQuestionsMarkdown", () => {
+  it("首行为「请解答以下问题」请求语（不再是 # 待解决问题）", () => {
+    const md = allQuestionsMarkdown([{ title: "t", questions: "q" }]);
+    expect(md.split("\n")[0]).toBe("请解答以下问题");
+    expect(md).not.toContain("# 待解决问题");
+  });
+
+  it("同一任务多条问题按 1. 2. 3. 分点", () => {
+    const md = allQuestionsMarkdown([{ title: "MySQL", questions: "gap lock 是什么\n为什么需要 MVCC" }]);
+    expect(md).toContain("## MySQL");
+    expect(md).toContain("1. gap lock 是什么");
+    expect(md).toContain("2. 为什么需要 MVCC");
+  });
+
+  it("单条问题保持原样不加序号", () => {
+    const md = allQuestionsMarkdown([{ title: "t", questions: "只有一个问题" }]);
+    expect(md).toContain("只有一个问题");
+    expect(md).not.toContain("1. 只有一个问题");
+  });
+
+  it("多任务逐节输出，序号每节重新从 1 开始", () => {
+    const md = allQuestionsMarkdown([
+      { title: "A", questions: "a1\na2" },
+      { title: "B", questions: "b1" },
+    ]);
+    expect(md.indexOf("## A")).toBeLessThan(md.indexOf("## B"));
+    expect(md).toContain("1. a1");
+    expect(md).toContain("2. a2");
+    expect(md).toContain("## B\n\nb1");
+  });
+
+  it("空问题列表只剩请求语", () => {
+    expect(allQuestionsMarkdown([])).toBe("请解答以下问题\n");
   });
 });

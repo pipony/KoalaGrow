@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getDb } from "@/db";
-import { listTasks } from "@/lib/services/tasks";
+import { listTasks, sortTasksForPool } from "@/lib/services/tasks";
 import { poolCounts } from "@/lib/services/stats";
 import { TASK_STATUSES } from "@/lib/validation";
 import { STATUS_META } from "@/lib/status-style";
@@ -21,7 +21,8 @@ export default async function TasksPage({
   const category = sp.category?.trim() || undefined;
   const tag = sp.tag?.trim() || undefined;
   const all = listTasks(db); // 聚合 chips 用全量
-  const list = listTasks(db, { status: active, category, tag });
+  // 学习池默认排序：状态优先（含筛选时同状态内 updatedAt 倒序不变）
+  const list = sortTasksForPool(listTasks(db, { status: active, category, tag }));
 
   const categories = [...new Set(all.map((t) => t.category).filter(Boolean))].sort();
   const tags = [...new Set(all.flatMap((t) => JSON.parse(t.tags) as string[]))].sort();

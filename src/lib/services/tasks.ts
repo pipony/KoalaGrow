@@ -148,3 +148,23 @@ export function setTaskStarred(db: Db, id: number, starred: boolean): Task {
   if (!row) throw new NotFoundError("任务不存在");
   return row;
 }
+
+/** 学习池默认排序：状态优先（进行中 → 待归档 → 计划 → 收集箱 → 暂停 → 已完成），
+ *  同状态内 updatedAt 新在前（listTasks 已按 updatedAt 倒序，就地稳定排序保持该次序） */
+export const POOL_STATUS_ORDER = [
+  "in_progress",
+  "pending_archiving",
+  "planned",
+  "inbox",
+  "paused",
+  "completed",
+] as const;
+
+export function sortTasksForPool<T extends { status: string; updatedAt: string }>(rows: T[]): T[] {
+  const order = POOL_STATUS_ORDER as readonly string[];
+  const rank = (s: string) => {
+    const i = order.indexOf(s);
+    return i === -1 ? order.length : i; // 未知状态垫底，不至于丢
+  };
+  return rows.sort((a, b) => rank(a.status) - rank(b.status) || b.updatedAt.localeCompare(a.updatedAt));
+}

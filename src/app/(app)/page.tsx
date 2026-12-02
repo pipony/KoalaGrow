@@ -18,6 +18,7 @@ const POOL: { key: string; label: string }[] = [
   { key: "inbox", label: "Inbox" },
   { key: "planned", label: "Planned" },
   { key: "in_progress", label: "In Progress" },
+  { key: "pending_archiving", label: "Pending Archiving" },
   { key: "completed", label: "Completed" },
   { key: "paused", label: "Paused" },
 ];
@@ -120,7 +121,7 @@ export default function HomePage() {
 
       <section className="rounded-2xl bg-white p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">📚 学习池</h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {POOL.map((p) => (
             <Link key={p.key} href={`/tasks?status=${p.key}`}
               className="rounded-[10px] border border-orange-100 p-3 text-center hover:border-orange-200">
